@@ -551,6 +551,10 @@ C<mte>,
 among others. For the full list, see the documentation on
 L<ARM64 ELF hwcaps|https://docs.kernel.org/arch/arm64/elf_hwcaps.html>.
 
+See
+L<systemd-analyze(1)>\'s
+cpu-features command for the complete list of known CPU features for the system.
+
 To avoid ambiguities in mixed-architecture fleets, the value can be prefixed
 with the architecture name using the form C<ARCH.FEATURE>. If the
 architecture prefix does not match the running system, the condition evaluates
@@ -614,7 +618,19 @@ credentials. If used in services for the system service manager this may be used
 services based on system credentials passed in. If used in services for the per-user service
 manager this may be used to conditionalize services based on credentials passed into the
 C<unit@.service> service instance belonging to the user. The argument must be a
-valid credential name.',
+valid credential name.
+
+If no such credential was passed into the service manager, the credential stores are searched
+too, i.e. the same directories that C<ImportCredential> searches (see
+L<systemd.exec(5)>),
+such as C</etc/credstore/>, C</run/credstore/>,
+C</usr/lib/credstore/> and their C<.encrypted> counterparts for
+the system service manager, and C<$XDG_CONFIG_HOME/credstore/>,
+C<$XDG_RUNTIME_DIR/credstore/>, C<$HOME/.local/lib/credstore/>
+and their C<.encrypted> counterparts for the per-user service manager. Hence any
+credential that C<ImportCredential> would pass to a service also satisfies this
+condition. For encrypted credentials only their existence is checked, they are not decrypted. Before
+version 263, only the credentials passed into the service manager were checked.',
       'ConditionDirectoryNotEmpty' => 'C<ConditionDirectoryNotEmpty> is similar to
 C<ConditionPathExists> but verifies that a certain path exists and is a non-empty
 directory.',
@@ -740,11 +756,12 @@ tags matches.
 Tags may be parameterized with a value in the form
 C<key=value>; the
 C<=> and the value are part of the tag and thus part of the string the pattern is
-matched against. Hence C<ConditionMachineTag=role=webserver> matches the tag
-C<role=webserver> exactly, C<ConditionMachineTag=role=*> matches any
-value assigned to the C<role> key, and C<ConditionMachineTag=role>
-(without C<=>) does not match C<role=webserver>.
-See
+matched against. Hence C<ConditionMachineTag=company.role=webserver> matches the
+tag C<company.role=webserver> exactly,
+C<ConditionMachineTag=company.role=*> matches any value assigned to the
+C<company.role> key, and C<ConditionMachineTag=company.role>
+(without C<=>) does not match
+C<company.role=webserver>. See
 L<machine-info(5)>
 for the precise syntax of machine tags.',
       'ConditionMemory' => 'Verify that the specified amount of system memory is available to the current
@@ -812,10 +829,13 @@ C<ConditionPathExists> but verifies that a certain path exists and is a
 directory.',
       'ConditionPathIsEncrypted' => 'C<ConditionPathIsEncrypted> is similar to
 C<ConditionPathExists> but verifies that the underlying file system\'s backing
-block device is encrypted using dm-crypt/LUKS. Note that this check does not cover ext4
-per-directory encryption, and only detects block level encryption. Moreover, if the specified path
-resides on a file system on top of a loopback block device, only encryption above the loopback device is
-detected. It is not detected whether the file system backing the loopback block device is encrypted.',
+block device is encrypted (using LUKS, BitLocker, or some other mechanism supported by
+L<dm-crypt|https://docs.kernel.org/admin-guide/device-mapper/dm-crypt.html>).
+Block devices merely authenticated via dm-verity or dm-integrity are not considered encrypted. Note
+that this check does not cover ext4 per-directory encryption, and only detects block level
+encryption. Moreover, if the specified path resides on a file system on top of a loopback block
+device, only encryption above the loopback device is detected. It is not detected whether the file
+system backing the loopback block device is encrypted.',
       'ConditionPathIsMountPoint' => 'C<ConditionPathIsMountPoint> is similar to
 C<ConditionPathExists> but verifies that a certain path exists and is a mount
 point.',
@@ -1128,6 +1148,17 @@ This functionality replaces the older mechanism that allowed a program to set
 C<argv[0][0] = \'@\'> as described at
 L<systemd and Storage Daemons for the Root File
 System|https://systemd.io/ROOT_STORAGE_DAEMONS>, which however continues to be supported.',
+      'Tags' => 'A space-separated list of tags attached to this unit.
+Tags are user-defined labels used to track any administrator-defined attribute
+of a unit, often to classify and group units. For example:
+C<Tags=company.backend.trigger-reason=api-event-123456789 company.foobar>
+
+Unit tags follow the syntax of machine tags, see
+L<machine-info(5)> for
+a description of the syntax.
+
+Tags should be namespaced. In particular, tags belonging to an organization or company should
+be prefixed with some identifier for the organization before the first dot.',
       'Upholds' => 'Configures dependencies similar to C<Wants>, but as long as this unit
 is up, all units listed in C<Upholds> are started whenever found to be inactive or
 failed, and no job is queued for them. While a C<Wants> dependency on another unit
@@ -1176,23 +1207,32 @@ of C<Requires>.'
         'type' => 'list'
       },
       {
-        'alias' => 'Documentation',
-        'name' => 'Wants'
+        'name' => 'Tags',
+        'type' => 'leaf',
+        'value_type' => 'uniline'
       },
       {
-        'alias' => 'Documentation',
+        'cargo' => {
+          'type' => 'leaf',
+          'value_type' => 'uniline'
+        },
+        'name' => 'Wants',
+        'type' => 'list'
+      },
+      {
+        'alias' => 'Wants',
         'name' => 'Requires'
       },
       {
-        'alias' => 'Documentation',
+        'alias' => 'Wants',
         'name' => 'Requisite'
       },
       {
-        'alias' => 'Documentation',
+        'alias' => 'Wants',
         'name' => 'BindsTo'
       },
       {
-        'alias' => 'Documentation',
+        'alias' => 'Wants',
         'name' => 'PartOf'
       },
       {

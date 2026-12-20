@@ -554,7 +554,16 @@ Defaults to 0666.',
 C<sctp> or C<mptcp>. The socket will use
 the UDP-Lite (C<IPPROTO_UDPLITE>), SCTP
 (C<IPPROTO_SCTP>) or MPTCP
-(C<IPPROTO_MPTCP>) protocol, respectively.',
+(C<IPPROTO_MPTCP>) protocol, respectively.
+
+Also takes C<mptcp-auto>, which is equivalent to C<mptcp> if
+MPTCP is available, and otherwise falls back to TCP. MPTCP is considered unavailable if the kernel
+does not support it, or if it has been disabled for the network namespace via the
+C<net.mptcp.enabled> sysctl. Whether MPTCP is available is checked again each time
+the socket is opened.
+
+This setting only applies to C<AF_INET> and C<AF_INET6>
+sockets of a matching socket type, and is ignored for all others.',
       'SocketUser' => '*SocketGroup',
       'Symlinks' => 'Takes a list of file system paths. The specified paths will be created as symlinks to the
 C<AF_UNIX> socket path or FIFO path of this socket unit. If this setting is used, only one

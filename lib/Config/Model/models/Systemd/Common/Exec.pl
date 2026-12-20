@@ -190,6 +190,11 @@ what is specified in C<RuntimeDirectoryMode>, C<StateDirectoryMode>,
 C<CacheDirectoryMode>, C<LogsDirectoryMode> and
 C<ConfigurationDirectoryMode>.
 
+When a system unit specifies both a directory and one of its descendants, for example
+C<StateDirectory=app app/data/db>, the components below the outer directory
+(C<data> and C<db> in this example) must be directories,
+not symbolic links.
+
 These options imply C<BindPaths> for the specified paths. When combined with
 C<RootDirectory> or C<RootImage> these paths always reside on the host and
 are mounted from there into the unit's file system namespace.
@@ -224,6 +229,15 @@ are set up, the directory will be read only if at least one is configured to be 
 flag without a destination symlink, the second parameter can be empty, for example:
 
     ConfigurationDirectory=foo::ro
+
+Because C<:> separates the parameters, a directory name that contains a
+literal colon must have it escaped as C<\\:>. Note that when these settings are
+instead passed over D-Bus to create a transient unit, for example with
+systemd-run --property=, the value is unescaped once more by the client, so a
+literal colon requires C<\\\\:> in the value received by the client after shell
+quoting. For example:
+
+    systemd-run --property='ConfigurationDirectory=foo\\\\:bar' /usr/bin/true
 
 The directories defined by these options are always created under the standard paths used by systemd
 (C</var/>, C</run/>, C</etc/>, \x{2026}). If the service needs
@@ -555,10 +569,15 @@ Paths in C<ReadWritePaths>, C<ReadOnlyPaths>,
 C<InaccessiblePaths>, C<ExecPaths> and
 C<NoExecPaths> may be prefixed with C<->, in which case they will be
 ignored when they do not exist. If prefixed with C<+> the paths are taken relative to the root
-directory of the unit, as configured with C<RootDirectory>/C<RootImage>,
-instead of relative to the root directory of the host (see above). When combining C<-> and
+directory of the unit, as configured with C<RootDirectory>, instead of relative to the root
+directory of the host (see above). When combining C<-> and
 C<+> on the same path make sure to specify C<-> first, and C<+>
 second.
+
+Note that this distinction only exists for C<RootDirectory>. If the root is
+configured differently (for example with C<RootImage>), plain paths are taken relative
+to the root directory of the unit as well, and the C<+> prefix makes no
+difference.
 
 Note that these settings will disconnect propagation of mounts from the unit\'s processes to the
 host. This means that this setting may not be used for services which shall be able to install mount points in
@@ -754,6 +773,42 @@ C<IOSchedulingPriority> have no effect. For the kernel\'s default scheduling cla
 (C<best-effort>) this defaults to 4. See
 L<ioprio_set(2)> for
 details.',
+      'IOUringFilter' => 'Restricts the
+L<io_uring(7)>
+operations that the processes of this unit may submit. Takes a comma- or space-separated list of
+operation names. The name of an operation is its C<IORING_OP_> constant in lower
+case and without the prefix, for example C<read> for
+C<IORING_OP_READ>, or C<uring_cmd> for
+C<IORING_OP_URING_CMD>. If the list is prefixed with C<~>, the
+listed operations are denied (deny-listing). Otherwise, only the listed operations are allowed
+(allow-listing). An allow list also denies the operations of newer kernels that systemd doesn\'t
+know, even though the kernel reports them as supported. Operation names that systemd doesn\'t know
+are ignored. Use systemd-analyze io-uring-filter to list the operations that
+systemd knows.
+
+This option may be specified more than once, in which case the lists are merged. If the first
+assignment starts with C<~>, the list is a deny list, otherwise it is an allow list.
+Later assignments of the other type remove the listed operations from the list. If the empty string
+is assigned, the list is reset and all prior assignments have no effect. This setting does not
+affect commands prefixed with C<+>.
+
+Requests for denied operations fail with C<EACCES>. The restriction applies
+to all io_uring instances that the processes of the unit create, but not to io_uring instances that
+they receive from other processes. C<IORING_REGISTER_RESTRICTIONS> without an
+io_uring instance fails with C<EPERM> for the processes of the unit.
+
+This setting requires a kernel with io_uring BPF filters (Linux 7.0 or newer). On older
+kernels, io_uring_setup() fails with C<ENOSYS> for the
+processes of the unit instead, so that programs fall back to regular system calls. If seccomp is not
+available either, this setting has no effect.
+
+Example: to deny passthrough commands to drivers and zero-copy network operations, use:
+
+    IOUringFilter=~uring_cmd uring_cmd128 send_zc sendmsg_zc recv_zc
+
+C<SystemCallFilter>, C<RestrictAddressFamilies>, and
+C<RestrictSUIDSGID> apply to the equivalent io_uring operations as well. To deny
+io_uring entirely, use C<SystemCallFilter=~io_uring_setup>.',
       'IPCNamespacePath' => 'Takes an absolute file system path referring to a Linux IPC namespace
 pseudo-file (i.e. a file like C</proc/$PID/ns/ipc> or a bind mount or symlink to
 one). When set the invoked processes are added to the network namespace referenced by that path. The
@@ -1026,7 +1081,8 @@ Credentials|https://systemd.io/CREDENTIALS> documentation.",
       'LockPersonality' => 'Takes a boolean argument. If set, locks down the L<personality(2)> system
 call so that the kernel execution domain may not be changed from the default or the personality selected with
 C<Personality> directive. This may be useful to improve security, because odd personality
-emulations may be poorly tested and source of vulnerabilities.',
+emulations may be poorly tested and source of vulnerabilities. The current personality may still be
+queried.',
       'LogExtraFields' => 'Configures additional log metadata fields to include in all log records generated by
 processes associated with this unit, including systemd. This setting takes one or more journal field
 assignments in the format C<FIELD=VALUE> separated by whitespace. See
@@ -1205,7 +1261,13 @@ C</run/> (as an empty C<tmpfs>) are mounted inside of it, unless they are
 already mounted. Note that this option has no effect unless used in conjunction with
 C<RootDirectory>/C<RootImage> as these four mounts are
 generally mounted in the host anyway, and unless the root directory is changed, the private mount namespace
-will be a 1:1 copy of the host\'s, and include these four mounts. Note that the C</dev/> file
+will be a 1:1 copy of the host\'s, and include these four mounts. A writable C</run/>C<tmpfs> is only set up when a
+separate root directory
+(C<RootDirectory>/C<RootImage>) is used, where
+C</run/> is private. Otherwise C</run/> is the host\'s and, under
+C<ProtectSystem=strict>, read-only like the rest of the hierarchy; request a writable
+C</run/> (or a subdirectory of it) explicitly via C<ReadWritePaths>
+or C<RuntimeDirectory> if needed. Note that the C</dev/> file
 system of the host is bind mounted if this option is used without C<PrivateDevices>. To run
 the service with a private, minimal version of C</dev/>, combine this option with
 C<PrivateDevices>.
@@ -1562,9 +1624,11 @@ C<After> ordering on
 L<systemd-tmpfiles-setup.service(8)>
 is added.
 
-If C<disconnected>, the directories will be backed by a completely new tmpfs
-instance, meaning that the storage is fully disconnected from the host namespace. The tmpfs instance
-does not shared with other units even if the C<JoinsNamespaceOf> directive is used.
+If C<disconnected>, the directories will each be backed by a completely new
+tmpfs instance, meaning that the storage is fully disconnected from the host namespace. Each tmpfs
+instance is mounted with C<nodev,strictatime,mode=1777,size=10%,nr_inodes=400k>. The
+tmpfs instances are not shared with other units even if the C<JoinsNamespaceOf>
+directive is used.
 If C<DefaultDependencies=no> is specified,
 C<RequiresMountsFor=/WantsMountsFor=> for C</var/> is not
 specified, and C<RootDirectory=/RootImage=> is not specified, then a new tmpfs is
@@ -1810,13 +1874,14 @@ this removes System V semaphores, as well as System V and POSIX shared memory se
 multiple units use the same user or group the IPC objects are removed when the last of these units is
 stopped. This setting is implied if C<DynamicUser> is set.',
       'RestrictAddressFamilies' => 'Restricts the set of socket address families accessible to the processes of this
-unit. Takes C<none>, or a space-separated list of address family names to
+unit. Takes C<none>, or a comma- or space-separated list of address family names to
 allow-list, such as C<AF_UNIX>, C<AF_INET> or
 C<AF_INET6>, see
 L<address_families(7)>
-for all possible options. When C<none> is specified, then all address
-families will be denied. When prefixed with C<~> the listed address
-families will be applied as deny list, otherwise as allow list.
+for all possible options. The names can be specified with or without the C<AF_>
+prefix. When C<none> is specified, then all address families will be denied. When
+prefixed with C<~> the listed address families will be applied as deny list,
+otherwise as allow list.
 
 By default, no restrictions apply, all address families are accessible to processes. If
 assigned the empty string, any previous address family restriction changes are undone. This setting
@@ -1834,22 +1899,32 @@ system call only. Sockets passed into the process by other means (for example, b
 activation with socket units, see
 L<systemd.socket(5)>)
 are unaffected. Also, sockets created with socketpair() (which creates connected
-AF_UNIX sockets) or the
-L<io_uring(7)>
-functions, are not affected. Thus, it is recommended to combined this setting with
+AF_UNIX sockets) are not affected. Thus, it is recommended to combine this setting with
 C<SystemCallFilter=@service>, to only allow a limited subset of system calls.
 
-Note that this option is limited to some ABIs, in particular x86-64, but currently has no
-effect on 32-bit x86, s390, s390x, mips, mips-le, ppc, ppc-le, ppc64, or ppc64-le, and is ignored. On
-systems supporting multiple ABIs (such as x86/x86-64) it is recommended to turn off alternative ABIs
-for services, so that they cannot be used to circumvent the restrictions of this option.
-Specifically, it is recommended to combine this option with
-C<SystemCallArchitectures=native> or similar.',
-      'RestrictFileSystems' => 'Restricts the set of filesystems processes of this unit can open files on. Takes a space-separated
-list of filesystem names. Any filesystem listed is made accessible to the unit\'s processes, access to filesystem
-types not listed is prohibited (allow-listing). If the first character of the list is C<~>, the
-effect is inverted: access to the filesystems listed is prohibited (deny-listing). If the empty string is assigned,
-access to filesystems is not restricted.
+On kernels that support io_uring BPF filters (Linux 7.0 and newer), this setting also applies
+to sockets created with the C<IORING_OP_SOCKET> operation of
+L<io_uring(7)>.
+Such requests fail with C<EACCES> for denied address families. The restriction
+applies to all io_uring instances that the processes of the unit create, but not to io_uring
+instances that they receive from other processes. On such kernels,
+C<IORING_REGISTER_RESTRICTIONS> without an io_uring instance fails with
+C<EPERM> for the processes of the unit. On older kernels, sockets created with
+io_uring are not affected.
+
+Note that the system call restriction of this option is limited to some ABIs, in particular
+x86-64, but currently has no effect on 32-bit x86, s390, s390x, mips, mips-le, ppc, ppc-le, ppc64, or
+ppc64-le, and is ignored. The io_uring restriction applies on all ABIs. On systems supporting
+multiple ABIs (such as x86/x86-64) it is recommended to turn off alternative ABIs for services, so
+that they cannot be used to circumvent the restrictions of this option. Specifically, it is
+recommended to combine this option with C<SystemCallArchitectures=native> or similar.
+',
+      'RestrictFileSystems' => 'Restricts the set of filesystems processes of this unit can open files on. Takes a
+comma- or space-separated list of filesystem names. Any filesystem listed is made accessible to the
+unit\'s processes, access to filesystem types not listed is prohibited (allow-listing). If the first
+character of the list is C<~>, the effect is inverted: access to the filesystems listed
+is prohibited (deny-listing). If the empty string is assigned, access to filesystems is not
+restricted.
 
 If you specify both types of this option (i.e. allow-listing and deny-listing), the first encountered will take
 precedence and will dictate the default action (allow access to the filesystem or deny it). Then the next occurrences
@@ -1908,9 +1983,15 @@ L<clone(2)> and
 L<setns(2)> system calls, taking
 the specified flags parameters into account. Note that \x{2014} if this option is used \x{2014} in addition to restricting
 creation and switching of the specified types of namespaces (or all of them, if true) access to the
-setns() system call with a zero flags parameter is prohibited. This setting is only
-supported on x86, x86-64, mips, mips-le, mips64, mips64-le, mips64-n32, mips64-le-n32, ppc64, ppc64-le, s390
-and s390x, and enforces no restrictions on other architectures.
+setns() system call with a zero flags parameter is prohibited. If mount namespaces are
+restricted, the other ways of creating mount namespaces are prohibited as well:
+unshare() with the C<UNSHARE_EMPTY_MNTNS> flag,
+L<open_tree(2)> and
+open_tree_attr() with the C<OPEN_TREE_CLONE> or
+C<OPEN_TREE_NAMESPACE> flags, and
+L<fsmount(2)>.
+This setting is only supported on x86, x86-64, mips, mips-le, mips64, mips64-le, mips64-n32,
+mips64-le-n32, ppc64, ppc64-le, s390 and s390x, and enforces no restrictions on other architectures.
 
 Example: if a unit has the following,
 
@@ -1952,7 +2033,15 @@ defaults to off.
 This setting is implemented using seccomp filtering. For system calls where the mode bits are
 passed directly as arguments, the call is denied only when the SUID or SGID bits are set. For system
 calls where those bits are passed indirectly and cannot be inspected by the filter, such as
-openat2(), the call is blocked entirely, regardless of the requested mode.',
+openat2(), the call is blocked entirely, regardless of the requested mode.
+
+On kernels that support io_uring BPF filters (Linux 7.0 and newer), this setting also applies
+to the C<IORING_OP_OPENAT> and C<IORING_OP_OPENAT2> operations of
+L<io_uring(7)>.
+Requests that create a file with the SUID or SGID bits set fail with C<EACCES>.
+io_uring has no operations that change the mode of existing files. On such kernels,
+C<IORING_REGISTER_RESTRICTIONS> without an io_uring instance fails with
+C<EPERM> for the processes of the unit.',
       'RootDirectory' => 'Takes a directory path relative to the host\'s root directory (i.e. the root of the system
 running the service manager). Sets the root directory for executed processes, with the L<pivot_root(2)>
 or L<chroot(2)>
@@ -1979,12 +2068,20 @@ It will be updated automatically on soft reboot (see:
 L<systemd-soft-reboot.service(8)>),
 in case the service is configured to survive it.',
       'RootEphemeral' => 'Takes a boolean argument. If enabled, executed processes will run in an ephemeral
-copy of the root directory or root image. The ephemeral copy is placed in
+copy of the root directory, root image, or the directory passed as
+C<RootDirectoryFileDescriptor> (the transient unit property set by
+L<systemd-run(1)>\'s
+C<--root-directory=>).
+The ephemeral copy is placed in
 C</var/lib/systemd/ephemeral-trees/> while the service is active and is cleaned up
 when the service is stopped or restarted. If C<RootDirectory> is used and the root
 directory is a subvolume, the ephemeral copy will be created by making a snapshot of the subvolume.
 
-To make sure making ephemeral copies can be made efficiently, the root directory or root image
+This setting is ignored if none of C<RootDirectory>,
+C<RootImage>, or C<RootDirectoryFileDescriptor> is set.
+
+To make sure making ephemeral copies can be made efficiently, the root directory, root image,
+or directory passed as C<RootDirectoryFileDescriptor>
 should be located on the same filesystem as C</var/lib/systemd/ephemeral-trees/>.
 When using C<RootEphemeral> with root directories,
 L<btrfs(5)>
@@ -2010,12 +2107,16 @@ image. There\'s currently no option to configure the root hash for the C</usr/> 
 system via the unit file directly.',
       'RootHashSignature' => 'Takes a PKCS7 signature of the C<RootHash> option as a path to a
 DER-encoded signature file, or as an ASCII base64 string encoding of a DER-encoded signature prefixed
-by C<base64:>. The dm-verity volume will only be opened if the signature of the root
-hash is valid and signed by a public key present in the kernel keyring. If this option is not
-specified, but a file with the C<.roothash.p7s> suffix is found next to the image
-file, bearing otherwise the same name (except if the image has the C<.raw> suffix,
-in which case the signature file must not have it in its name), the signature is read from it and
-automatically used.
+by C<base64:>. The signature is validated against the public keys in the kernel
+keyring and the certificates in C</etc/verity.d/>. If neither validates the
+signature, the dm-verity volume is only opened if C<RootImagePolicy> allows
+C<verity> for the root partition, which the default policy does. To require a valid
+signature, set C<RootImagePolicy> to a policy that allows C<signed>
+but not C<verity> for the root partition. If this option is not specified, but a file
+with the C<.roothash.p7s> suffix is found next to the image file, bearing otherwise
+the same name (except if the image has the C<.raw> suffix, in which case the
+signature file must not have it in its name), the signature is read from it and automatically
+used.
 
 If the disk image contains a separate C</usr/> partition it may also be
 Verity protected, in which case the signature for the root hash may configured via a
@@ -2122,7 +2223,10 @@ C<exec-restrict-file>, C<exec-restrict-file-locked>,
 C<exec-deny-interactive>, and C<exec-deny-interactive-locked>.
 This option may appear more than once, in which case the secure bits are
 ORed. If the empty string is assigned to this option, the bits are reset to 0. This does not affect commands
-prefixed with C<+>. See L<capabilities(7)>
+prefixed with C<+>. Bits set for the service manager itself, see
+C<SecureBits> in
+L<systemd-system.conf(5)>,
+are inherited and cannot be cleared here, the listed bits are added to them. See L<capabilities(7)>
 and L<Executability check|https://docs.kernel.org/userspace-api/check_exec.html> for
 details.',
       'SetCredential' => 'The C<SetCredential> setting is similar to
@@ -2181,8 +2285,9 @@ defaults to C<inherit>. Note that setting this parameter might result in additio
 to be added to the unit (see above).',
       'StandardInput' => "Controls where file descriptor 0 (STDIN) of the executed processes is connected to. Takes one
 of C<null>, C<tty>, C<tty-force>, C<tty-fail>,
-C<data>, C<file:path>, C<socket> or
-C<fd:name>.
+C<tty-graceful>, C<data>, C<file:path>,
+C<socket>, C<fd:name>, C<broker> or
+C<broker-log>.
 
 If C<null> is selected, standard input will be connected to C</dev/null>,
 i.e. all read attempts by the process will result in immediate EOF.
@@ -2198,6 +2303,14 @@ from the terminal.
 
 C<tty-fail> is similar to C<tty>, but if the terminal already has a
 controlling process start-up of the executed process fails.
+
+C<tty-graceful> is similar to C<tty>, except if C<TTYPath> is
+not set and the system has no usable console (i.e.
+C</dev/console> does not exist, the kernel has no console registered, or the console
+is C<ttynull>): then standard input is connected to C</dev/null> instead,
+and standard output and error are connected to the journal if they are set to C<inherit>
+(the default) or C<tty>. This is useful for programs that interact with the user if possible,
+but have a non-interactive fallback.
 
 The C<data> option may be used to configure arbitrary textual or binary data to pass via
 standard input to the executed process. The data to pass is configured via
@@ -2232,6 +2345,22 @@ option, and the file descriptor name may differ from the name of its containing 
 matches are found, the first one will be used. See C<FileDescriptorName> in
 L<systemd.socket(5)> for more
 details about named file descriptors and their ordering.
+
+The C<broker> and C<broker-log> options connect standard input to a
+pseudo TTY allocated on the fly by
+L<systemd-ptybrokerd.service(8)>. The
+broker allocates the pseudo TTY pair and retains its frontend (i.e. the \"master\" side), while the
+backend (i.e. the \"slave\" side) is installed as the executed process' standard input, and the process
+becomes the controlling process of the terminal. Unlike C<tty> this does not require a
+physical terminal device to be configured via C<TTYPath>, and hence works even in
+contexts where no console is available, for example fully headless systems. With C<broker>
+anything the process writes to the terminal is discarded, while with C<broker-log> the
+output is additionally forwarded to the logs. The terminal type and dimensions of the allocated pseudo
+TTY (as exposed via C<\$TERM>, C<\$COLORTERM>, C<\$NO_COLOR>
+and the terminal window size) are derived from the unit's C<Environment> and
+C<TTYColumns>/C<TTYRows> settings. When one of these options is used the
+unit gains implicit C<After> and C<Wants> dependencies on
+C<systemd-ptybrokerd.socket>.
 
 This setting defaults to C<null>, unless
 C<StandardInputText>/C<StandardInputData> are set, in which case it
@@ -2280,7 +2409,8 @@ to. Takes one of C<inherit>, C<null>, C<tty>,
 C<journal>, C<kmsg>, C<journal+console>,
 C<kmsg+console>, C<file:path>,
 C<append:path>, C<truncate:path>,
-C<socket> or C<fd:name>.
+C<socket>, C<fd:name>, C<broker> or
+C<broker-log>.
 
 C<inherit> duplicates the file descriptor of standard input for standard output.
 
@@ -2362,6 +2492,19 @@ C<FileDescriptorName> in
 L<systemd.socket(5)>
 for more details about named descriptors and their ordering.
 
+The C<broker> and C<broker-log> options connect standard output to a
+pseudo TTY allocated on the fly by
+L<systemd-ptybrokerd.service(8)>,
+with the same semantics as described for C<StandardInput> above. (Note however that
+the process becomes the controlling process of the allocated terminal only if standard input
+is connected to it, too.) With
+C<broker> the terminal output is discarded, with C<broker-log> it is
+forwarded to the logs. This is useful to provide a process with a fully featured terminal on its
+standard output even on systems that have no physical console, without having to allocate and manage
+the pseudo TTY manually. When one of these options is used the unit gains implicit
+C<After> and C<Wants> dependencies on
+C<systemd-ptybrokerd.socket>.
+
 If the standard output (or error output, see below) of a unit is connected to the journal or
 the kernel log buffer, the unit will implicitly gain a dependency of type C<After>
 on C<systemd-journald.socket> (also see the \"Implicit Dependencies\" section
@@ -2372,8 +2515,9 @@ writing text to stderr will not work. To mitigate this use the construct echo \"
 >&2 instead, which is mostly equivalent and avoids this pitfall.
 
 If C<StandardInput> is set to one of C<tty>, C<tty-force>,
-C<tty-fail>, C<socket>, or C<fd:name>, this
-setting defaults to C<inherit>.
+C<tty-fail>, C<tty-graceful>, C<socket>,
+C<fd:name>, C<broker>, or C<broker-log>,
+this setting defaults to C<inherit>.
 
 In other cases, this setting defaults to the value set with C<DefaultStandardOutput> in
 L<systemd-system.conf(5)>, which
@@ -2458,9 +2602,9 @@ instead of terminating the process immediately. See L<errno(3)> for a
 full list of error codes. When this setting is not used, or when the empty string or the special
 setting C<kill> is assigned, the process will be terminated immediately when the
 filter is triggered.',
-      'SystemCallFilter' => "Takes a space-separated list of system call names or system call groups. If this
-setting is used, system calls executed by the unit processes except for the listed ones will result
-in the system call being denied (allow-listing). If the first character of the list is
+      'SystemCallFilter' => "Takes a comma- or space-separated list of system call names or system call groups. If
+this setting is used, system calls executed by the unit processes except for the listed ones will
+result in the system call being denied (allow-listing). If the first character of the list is
 C<~>, the effect is inverted: only the listed system calls will be denied
 (deny-listing). This option may be specified more than once, in which case the filter masks are
 merged. If the empty string is assigned, the filter is reset, all prior assignments will have no
@@ -2481,6 +2625,23 @@ This takes precedence over the action specified in C<SystemCallErrorNumber>.
 
 This feature makes use of the Secure Computing Mode 2 interfaces of the kernel ('seccomp
 filtering') and is useful for enforcing a minimal sandboxing environment.
+
+On kernels that support io_uring BPF filters (Linux 7.0 and newer), this setting also applies
+to the operations of
+L<io_uring(7)>,
+if the filter allows io_uring_setup(). An operation that can do the work of
+one or more system calls, such as C<IORING_OP_OPENAT> or
+C<IORING_OP_SOCKET>, is denied if the filter denies any of its equivalent system
+calls. systemd-analyze io-uring-filter lists the equivalent system calls of each
+operation. Operations of newer kernels that systemd doesn't know are not affected. Denied requests
+always fail with C<EACCES>, regardless of
+C<SystemCallErrorNumber> and of the action of the system call. System calls that
+are denied with an error number of 0 do not affect io_uring operations, since a denied request
+can't pretend to succeed. The restriction applies to all io_uring instances that the processes of
+the unit create, but not to io_uring instances that they receive from other processes. On such
+kernels, C<IORING_REGISTER_RESTRICTIONS> without an io_uring instance fails with
+C<EPERM> for the processes of the unit. To filter individual io_uring operations,
+use C<IOUringFilter>.
 
 Note that on systems supporting multiple ABIs (such as x86/x86-64) it is recommended to turn
 off alternative ABIs for services, so that they cannot be used to circumvent the restrictions of this
@@ -2573,8 +2734,8 @@ C<PrivateDevices>, C<ProtectSystem>, C<ProtectHome>,
 C<ProtectKernelTunables>, C<ProtectControlGroups>,
 C<ProtectKernelLogs>, C<ProtectClock>, C<ReadOnlyPaths>,
 C<InaccessiblePaths> and C<ReadWritePaths>.",
-      'SystemCallLog' => 'Takes a space-separated list of system call names. If this setting is used, all
-system calls executed by the unit processes for the listed ones will be logged. If the first
+      'SystemCallLog' => 'Takes a comma- or space-separated list of system call names. If this setting is used,
+all system calls executed by the unit processes for the listed ones will be logged. If the first
 character of the list is C<~>, the effect is inverted: all system calls except the
 listed system calls will be logged. This feature makes use of the Secure Computing Mode 2 interfaces
 of the kernel (\'seccomp filtering\') and is useful for auditing or setting up a minimal sandboxing
@@ -2601,9 +2762,10 @@ system namespace is set up for executed processes, and a temporary file system i
 This option may be specified more than once, in which case temporary file systems are mounted on all listed mount
 points. If the empty string is assigned to this option, the list is reset, and all prior assignments have no effect.
 Each mount point may optionally be suffixed with a colon (C<:>) and mount options such as
-C<size=10%> or C<ro>. By default, each temporary file system is mounted
-with C<nodev,strictatime,mode=0755>. These can be disabled by explicitly specifying the corresponding
-mount options, e.g., C<dev> or C<nostrictatime>.
+C<size=20%> or C<ro>. By default, each temporary file system is mounted
+with C<nodev,strictatime,mode=0755,size=10%,nr_inodes=400k>. These can be disabled or
+overridden by explicitly specifying the corresponding mount options, e.g., C<dev>,
+C<nostrictatime>, or C<size=20%>.
 
 This is useful to hide files or directories not relevant to the processes invoked by the unit, while necessary
 files or directories can be still accessed by combining with C<BindPaths> or
@@ -3413,15 +3575,24 @@ above).'
         'value_type' => 'uniline'
       },
       {
-        'alias' => 'RestrictAddressFamilies',
-        'name' => 'RestrictFileSystems'
+        'cargo' => {
+          'type' => 'leaf',
+          'value_type' => 'uniline'
+        },
+        'name' => 'IOUringFilter',
+        'type' => 'list'
       },
       {
-        'alias' => 'RestrictAddressFamilies',
+        'name' => 'RestrictFileSystems',
+        'type' => 'leaf',
+        'value_type' => 'uniline'
+      },
+      {
+        'alias' => 'RestrictFileSystems',
         'name' => 'RestrictNamespaces'
       },
       {
-        'alias' => 'RestrictAddressFamilies',
+        'alias' => 'RestrictFileSystems',
         'name' => 'DelegateNamespaces'
       },
       {
@@ -3545,12 +3716,15 @@ above).'
       },
       {
         'choice' => [
+          'broker',
+          'broker-log',
           'data',
           'null',
           'socket',
           'tty',
           'tty-fail',
-          'tty-force'
+          'tty-force',
+          'tty-graceful'
         ],
         'name' => 'StandardInput',
         'type' => 'leaf',
@@ -3558,6 +3732,8 @@ above).'
       },
       {
         'choice' => [
+          'broker',
+          'broker-log',
           'inherit',
           'journal',
           'journal+console',

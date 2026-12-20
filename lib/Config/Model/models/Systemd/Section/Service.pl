@@ -343,15 +343,13 @@ effect.
 
 For further information on the file descriptor store see the L<File Descriptor
 Store|https://systemd.io/FILE_DESCRIPTOR_STORE> overview.',
-      'NonBlocking' => 'Set the C<O_NONBLOCK> flag for all file descriptors passed via
-socket-based activation. If true, all file descriptors >= 3 (i.e. all except stdin, stdout, stderr),
-excluding those passed in via the file descriptor storage logic (see
-C<FileDescriptorStoreMax> for details), will have the
-C<O_NONBLOCK> flag set and hence are in non-blocking mode. This option is only
-useful in conjunction with a socket unit, as described in
-L<systemd.socket(5)>
-and has no effect on file descriptors which were previously saved in the file-descriptor store for
-example.  Defaults to false.
+      'NonBlocking' => 'Set the C<O_NONBLOCK> flag for all file descriptors >= 3 passed
+from socket units (as described in
+L<systemd.socket(5)>).
+Standard input, output, and error are not affected, nor are descriptors from other sources,
+such as those from file descriptor storage (see C<FileDescriptorStoreMax>),
+C<OpenFile>, or the C<ExtraFileDescriptors> D-Bus property.
+Defaults to false.
 
 Note that if the same socket unit is configured to be passed to multiple service units (via the
 C<Sockets> setting, see below), and these services have different
@@ -554,6 +552,10 @@ option or not.',
 as the interval goes up with C<RestartSteps>. Takes a value
 in the same format as C<RestartSec>, or C<infinity>
 to disable the setting. Defaults to C<infinity>.
+
+systemd-analyze restart-delays shows the delays of a service and whether the
+start rate limit stops its restarts, see
+L<systemd-analyze(1)>.
 
 This setting is effective only if C<RestartSteps> is also set and
 C<RestartSec> is not zero.',

@@ -878,10 +878,11 @@ C<DefaultDependencies=no>.
 Defaults to an empty list, which means no rulesets are applied. Note that each monitored
 cgroup incurs a per-interval walk of its descendant cgroup tree, so monitoring very large numbers of
 cgroups via C<OOMRules> may have a measurable performance impact.',
-      'RestrictNetworkInterfaces' => 'Takes a list of space-separated network interface names. This option restricts the network
-interfaces that processes of this unit can use. By default, processes can only use the network interfaces
-listed (allow-list). If the first character of the rule is C<~>, the effect is inverted:
-the processes can only use network interfaces not listed (deny-list).
+      'RestrictNetworkInterfaces' => 'Takes a comma- or space-separated list of network interface names. This option restricts the
+network interfaces that processes of this unit can use. By default, processes can only use the network
+interfaces listed (allow-list). If the first character of the rule is C<~>, the effect is
+inverted: the processes can only use network interfaces not listed (deny-list). Note: to specify
+an interface with a comma in the name, use quotes.
 
 This option can appear multiple times, in which case the network interface names are merged. If the
 empty string is assigned the set is reset, all prior assignments will have not effect.
@@ -919,15 +920,21 @@ Example 3: mixed
 Programs in the unit will be only able to use the eth2 network interface.
 ',
       'Slice' => 'The name of the slice unit to place the unit
-in. Defaults to C<system.slice> for all
-non-instantiated units of all unit types (except for slice
-units themselves see below). Instance units are by default
-placed in a subslice of C<system.slice>
-that is named after the template name.
+in. This option may be used to arrange systemd units
+in a hierarchy of slices each of which might have
+resource settings applied. Defaults to
+C<system.slice> in the system manager,
+and C<app.slice> in the user manager,
+except as outlined below.
 
-This option may be used to arrange systemd units in a
-hierarchy of slices each of which might have resource
-settings applied.
+User manager units that follow the XDG Unit Naming Convention
+for Apps (as defined in L<Desktop Environments|https://systemd.io/DESKTOP_ENVIRONMENTS>)
+are by default placed in a subslice of C<app.slice>
+that is named after the app ID.
+
+Instance units are by default placed in a subslice of
+C<system.slice> or C<app.slice>
+that is named after the template name.
 
 For units of type slice, the only accepted value for
 this setting is the parent slice. Since the name of a slice
@@ -938,52 +945,38 @@ Special care should be taken when relying on the default slice assignment in tem
 that have C<DefaultDependencies=no> set, see
 L<systemd.service(5)>, section
 "Default Dependencies" for details.',
-      'SocketBindAllow' => "Configures restrictions on the ability of unit processes to invoke L<bind(2)> on a
-socket. Both allow and deny rules to be defined that restrict which addresses a socket may be bound
-to.
+      'SocketBindAllow' => "Configure restrictions on the ability of unit processes to invoke
+L<bind(2)>
+on a socket:
 
-bind-rule describes socket properties such as address-family,
-transport-protocol and ip-ports.
+A bind-rule consists of colon-separated parts:
+address-family, transport-protocol,
+ip-ports, in this order. Each item is optional and may be skipped.
 
-bind-rule :=
-{ [address-familyC<:>][transport-protocolC<:>][ip-ports] | C<any> }
+An optional address-family is either C<ipv4> or
+C<ipv6>. If not specified, the rule matches both IPv4 and IPv6 addresses.
 
-address-family := { C<ipv4> | C<ipv6> }
+An optional transport-protocol is either C<tcp>
+or C<udp>. If not specified, the rule matches any protocol.
 
-transport-protocol := { C<tcp> | C<udp> }
+An optional ip-ports specification is either a single port in the
+inclusive range 1\x{2026}65535, or a range of ports
+lowC<->high, where
+low is smaller than or equal to high and both
+are within the inclusive range 1\x{2026}65535, or the special value C<any> which matches
+all ports.
 
-ip-ports := { ip-port | ip-port-range }
+Both C<SocketBindAllow> and C<SocketBindDeny> can be
+specified multiple times (up to 128 each). An empty assignment clears all previous rules of that
+setting.
 
-An optional address-family expects C<ipv4> or C<ipv6> values.
-If not specified, a rule will be matched for both IPv4 and IPv6 addresses and applied depending on other socket fields,
-e.g. transport-protocol,
-ip-port.
+The feature is implemented with C<cgroup/bind4> and
+C<cgroup/bind6> cgroup-bpf hooks.
 
-An optional transport-protocol expects C<tcp> or C<udp> transport protocol names.
-If not specified, a rule will be matched for any transport protocol.
-
-An optional ip-port value must lie within 1\x{2026}65535 interval inclusively, i.e.
-dynamic port C<0> is not allowed. A range of sequential ports is described by
-ip-port-range := ip-port-lowC<->ip-port-high,
-where ip-port-low is smaller than or equal to ip-port-high
-and both are within 1\x{2026}65535 inclusively.
-
-A special value C<any> can be used to apply a rule to any address family, transport protocol and any port with a
-positive value.
-
-To allow multiple rules assign C<SocketBindAllow> or C<SocketBindDeny> multiple times.
-To clear the existing assignments pass an empty C<SocketBindAllow> or C<SocketBindDeny>
-assignment.
-
-For each of C<SocketBindAllow> and C<SocketBindDeny>, maximum allowed number of assignments is
-C<128>.
-
-The feature is implemented with C<cgroup/bind4> and C<cgroup/bind6> cgroup-bpf hooks.
-
-Note that these settings apply to any L<bind(2)>
+Note that these settings apply to any
+L<bind(2)>
 system call invocation by the unit processes, regardless in which network namespace they are
-placed. Or in other words: changing the network namespace is not a suitable mechanism for escaping
-these restrictions on bind().
+placed. Or in other words: changing the network namespace does not lift these restrictions.
 
 Examples:
     \x{2026}
@@ -1083,6 +1076,16 @@ L<systemd-system.conf(5)>.'
         'name' => 'StartupAllowedCPUs'
       },
       {
+        'choice' => [
+          'isolated',
+          'member',
+          'root'
+        ],
+        'name' => 'CPUSetPartition',
+        'type' => 'leaf',
+        'value_type' => 'enum'
+      },
+      {
         'name' => 'MemoryAccounting',
         'type' => 'leaf',
         'value_type' => 'boolean',
@@ -1149,16 +1152,6 @@ L<systemd-system.conf(5)>.'
       {
         'alias' => 'AllowedMemoryNodes',
         'name' => 'StartupAllowedMemoryNodes'
-      },
-      {
-        'choice' => [
-          'isolated',
-          'member',
-          'root'
-        ],
-        'name' => 'CPUSetPartition',
-        'type' => 'leaf',
-        'value_type' => 'enum'
       },
       {
         'name' => 'TasksAccounting',
