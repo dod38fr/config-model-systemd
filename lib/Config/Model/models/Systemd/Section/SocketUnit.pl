@@ -99,7 +99,6 @@ types whose activation may either never fail, or may succeed only a single time.
       'SuccessAction' => '*FailureAction'
     },
     'element' => [
-      'FailureAction',
       {
         'choice' => [
           'exit',
@@ -119,20 +118,27 @@ types whose activation may either never fail, or may succeed only a single time.
           'soft-reboot',
           'soft-reboot-force'
         ],
+        'name' => 'FailureAction',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'SuccessAction',
-      '*FailureAction',
-      'StartLimitBurst',
       {
+        'alias' => 'FailureAction',
+        'name' => 'SuccessAction'
+      },
+      {
+        'name' => 'StartLimitBurst',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'StartLimitIntervalSec',
-      '*StartLimitBurst',
-      'RebootArgument',
-      '*StartLimitBurst'
+      {
+        'alias' => 'StartLimitBurst',
+        'name' => 'StartLimitIntervalSec'
+      },
+      {
+        'alias' => 'StartLimitBurst',
+        'name' => 'RebootArgument'
+      }
     ],
     'include' => [
       'Systemd::Section::Unit'

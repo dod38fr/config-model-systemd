@@ -1057,23 +1057,33 @@ C<DefaultTasksMax> in
 L<systemd-system.conf(5)>.'
     },
     'element' => [
-      'CPUWeight',
       {
+        'name' => 'CPUWeight',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'StartupCPUWeight',
-      '*CPUWeight',
-      'CPUQuota',
-      '*CPUWeight',
-      'CPUQuotaPeriodSec',
-      '*CPUWeight',
-      'AllowedCPUs',
-      '*CPUWeight',
-      'StartupAllowedCPUs',
-      '*CPUWeight',
-      'MemoryAccounting',
       {
+        'alias' => 'CPUWeight',
+        'name' => 'StartupCPUWeight'
+      },
+      {
+        'alias' => 'CPUWeight',
+        'name' => 'CPUQuota'
+      },
+      {
+        'alias' => 'CPUWeight',
+        'name' => 'CPUQuotaPeriodSec'
+      },
+      {
+        'alias' => 'CPUWeight',
+        'name' => 'AllowedCPUs'
+      },
+      {
+        'alias' => 'CPUWeight',
+        'name' => 'StartupAllowedCPUs'
+      },
+      {
+        'name' => 'MemoryAccounting',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -1081,31 +1091,49 @@ L<systemd-system.conf(5)>.'
           'yes'
         ]
       },
-      'MemoryMin',
       {
+        'name' => 'MemoryMin',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'StartupMemoryLow',
-      '*MemoryMin',
-      'MemoryHigh',
-      '*MemoryMin',
-      'StartupMemoryHigh',
-      '*MemoryMin',
-      'MemoryMax',
-      '*MemoryMin',
-      'StartupMemoryMax',
-      '*MemoryMin',
-      'MemorySwapMax',
-      '*MemoryMin',
-      'StartupMemorySwapMax',
-      '*MemoryMin',
-      'MemoryZSwapMax',
-      '*MemoryMin',
-      'StartupMemoryZSwapMax',
-      '*MemoryMin',
-      'MemoryZSwapWriteback',
       {
+        'alias' => 'MemoryMin',
+        'name' => 'StartupMemoryLow'
+      },
+      {
+        'alias' => 'MemoryMin',
+        'name' => 'MemoryHigh'
+      },
+      {
+        'alias' => 'MemoryMin',
+        'name' => 'StartupMemoryHigh'
+      },
+      {
+        'alias' => 'MemoryMin',
+        'name' => 'MemoryMax'
+      },
+      {
+        'alias' => 'MemoryMin',
+        'name' => 'StartupMemoryMax'
+      },
+      {
+        'alias' => 'MemoryMin',
+        'name' => 'MemorySwapMax'
+      },
+      {
+        'alias' => 'MemoryMin',
+        'name' => 'StartupMemorySwapMax'
+      },
+      {
+        'alias' => 'MemoryMin',
+        'name' => 'MemoryZSwapMax'
+      },
+      {
+        'alias' => 'MemoryMin',
+        'name' => 'StartupMemoryZSwapMax'
+      },
+      {
+        'name' => 'MemoryZSwapWriteback',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -1113,25 +1141,27 @@ L<systemd-system.conf(5)>.'
           'yes'
         ]
       },
-      'AllowedMemoryNodes',
       {
+        'name' => 'AllowedMemoryNodes',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'StartupAllowedMemoryNodes',
-      '*AllowedMemoryNodes',
-      'CPUSetPartition',
+      {
+        'alias' => 'AllowedMemoryNodes',
+        'name' => 'StartupAllowedMemoryNodes'
+      },
       {
         'choice' => [
           'isolated',
           'member',
           'root'
         ],
+        'name' => 'CPUSetPartition',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'TasksAccounting',
       {
+        'name' => 'TasksAccounting',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -1139,13 +1169,13 @@ L<systemd-system.conf(5)>.'
           'yes'
         ]
       },
-      'TasksMax',
       {
+        'name' => 'TasksMax',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'IOAccounting',
       {
+        'name' => 'IOAccounting',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -1153,27 +1183,41 @@ L<systemd-system.conf(5)>.'
           'yes'
         ]
       },
-      'IOWeight',
       {
+        'name' => 'IOWeight',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'StartupIOWeight',
-      '*IOWeight',
-      'IODeviceWeight',
-      '*IOWeight',
-      'IOReadBandwidthMax',
-      '*IOWeight',
-      'IOWriteBandwidthMax',
-      '*IOWeight',
-      'IOReadIOPSMax',
-      '*IOWeight',
-      'IOWriteIOPSMax',
-      '*IOWeight',
-      'IODeviceLatencyTargetSec',
-      '*IOWeight',
-      'IPAccounting',
       {
+        'alias' => 'IOWeight',
+        'name' => 'StartupIOWeight'
+      },
+      {
+        'alias' => 'IOWeight',
+        'name' => 'IODeviceWeight'
+      },
+      {
+        'alias' => 'IOWeight',
+        'name' => 'IOReadBandwidthMax'
+      },
+      {
+        'alias' => 'IOWeight',
+        'name' => 'IOWriteBandwidthMax'
+      },
+      {
+        'alias' => 'IOWeight',
+        'name' => 'IOReadIOPSMax'
+      },
+      {
+        'alias' => 'IOWeight',
+        'name' => 'IOWriteIOPSMax'
+      },
+      {
+        'alias' => 'IOWeight',
+        'name' => 'IODeviceLatencyTargetSec'
+      },
+      {
+        'name' => 'IPAccounting',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -1181,92 +1225,119 @@ L<systemd-system.conf(5)>.'
           'yes'
         ]
       },
-      'IPAddressAllow',
       {
+        'name' => 'IPAddressAllow',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'IPAddressDeny',
-      '*IPAddressAllow',
-      'SocketBindAllow',
-      '*IPAddressAllow',
-      'SocketBindDeny',
-      '*IPAddressAllow',
-      'RestrictNetworkInterfaces',
-      '*IPAddressAllow',
-      'BindNetworkInterface',
-      '*IPAddressAllow',
-      'NFTSet',
-      '*IPAddressAllow',
-      'IPIngressFilterPath',
-      '*IPAddressAllow',
-      'IPEgressFilterPath',
-      '*IPAddressAllow',
-      'BPFProgram',
-      '*IPAddressAllow',
-      'DeviceAllow',
+      {
+        'alias' => 'IPAddressAllow',
+        'name' => 'IPAddressDeny'
+      },
+      {
+        'alias' => 'IPAddressAllow',
+        'name' => 'SocketBindAllow'
+      },
+      {
+        'alias' => 'IPAddressAllow',
+        'name' => 'SocketBindDeny'
+      },
+      {
+        'alias' => 'IPAddressAllow',
+        'name' => 'RestrictNetworkInterfaces'
+      },
+      {
+        'alias' => 'IPAddressAllow',
+        'name' => 'BindNetworkInterface'
+      },
+      {
+        'alias' => 'IPAddressAllow',
+        'name' => 'NFTSet'
+      },
+      {
+        'alias' => 'IPAddressAllow',
+        'name' => 'IPIngressFilterPath'
+      },
+      {
+        'alias' => 'IPAddressAllow',
+        'name' => 'IPEgressFilterPath'
+      },
+      {
+        'alias' => 'IPAddressAllow',
+        'name' => 'BPFProgram'
+      },
       {
         'cargo' => {
           'type' => 'leaf',
           'value_type' => 'uniline'
         },
+        'name' => 'DeviceAllow',
         'type' => 'list'
       },
-      'DevicePolicy',
       {
         'choice' => [
           'auto',
           'closed',
           'strict'
         ],
+        'name' => 'DevicePolicy',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'Slice',
       {
+        'name' => 'Slice',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'Delegate',
-      '*Slice',
-      'DelegateSubgroup',
-      '*Slice',
-      'DisableControllers',
-      '*Slice',
-      'ManagedOOMSwap',
+      {
+        'alias' => 'Slice',
+        'name' => 'Delegate'
+      },
+      {
+        'alias' => 'Slice',
+        'name' => 'DelegateSubgroup'
+      },
+      {
+        'alias' => 'Slice',
+        'name' => 'DisableControllers'
+      },
       {
         'choice' => [
           'auto',
           'kill'
         ],
+        'name' => 'ManagedOOMSwap',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'ManagedOOMMemoryPressure',
-      '*ManagedOOMSwap',
-      'ManagedOOMMemoryPressureLimit',
       {
+        'alias' => 'ManagedOOMSwap',
+        'name' => 'ManagedOOMMemoryPressure'
+      },
+      {
+        'name' => 'ManagedOOMMemoryPressureLimit',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'ManagedOOMMemoryPressureDurationSec',
-      '*ManagedOOMMemoryPressureLimit',
-      'ManagedOOMPreference',
+      {
+        'alias' => 'ManagedOOMMemoryPressureLimit',
+        'name' => 'ManagedOOMMemoryPressureDurationSec'
+      },
       {
         'choice' => [
           'avoid',
           'none',
           'omit'
         ],
+        'name' => 'ManagedOOMPreference',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'OOMRules',
       {
+        'name' => 'OOMRules',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'MemoryPressureWatch',
       {
         'choice' => [
           'auto',
@@ -1274,6 +1345,7 @@ L<systemd-system.conf(5)>.'
           'skip',
           'yes'
         ],
+        'name' => 'MemoryPressureWatch',
         'replace' => {
           '0' => 'no',
           '1' => 'yes',
@@ -1283,12 +1355,11 @@ L<systemd-system.conf(5)>.'
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'MemoryPressureThresholdSec',
       {
+        'name' => 'MemoryPressureThresholdSec',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'CPUPressureWatch',
       {
         'choice' => [
           'auto',
@@ -1296,6 +1367,7 @@ L<systemd-system.conf(5)>.'
           'skip',
           'yes'
         ],
+        'name' => 'CPUPressureWatch',
         'replace' => {
           '0' => 'no',
           '1' => 'yes',
@@ -1305,12 +1377,11 @@ L<systemd-system.conf(5)>.'
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'CPUPressureThresholdSec',
       {
+        'name' => 'CPUPressureThresholdSec',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'IOPressureWatch',
       {
         'choice' => [
           'auto',
@@ -1318,6 +1389,7 @@ L<systemd-system.conf(5)>.'
           'skip',
           'yes'
         ],
+        'name' => 'IOPressureWatch',
         'replace' => {
           '0' => 'no',
           '1' => 'yes',
@@ -1327,13 +1399,13 @@ L<systemd-system.conf(5)>.'
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'IOPressureThresholdSec',
       {
+        'name' => 'IOPressureThresholdSec',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'CoredumpReceive',
       {
+        'name' => 'CoredumpReceive',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -1343,7 +1415,7 @@ L<systemd-system.conf(5)>.'
         ]
       }
     ],
-    'generated_by' => 'parse-man.pl from systemd 261 doc',
+    'generated_by' => 'parse-man.pl from systemd 263 doc',
     'license' => 'LGPLv2.1+',
     'name' => 'Systemd::Common::ResourceControl'
   }

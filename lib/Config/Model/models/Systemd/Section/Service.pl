@@ -831,15 +831,17 @@ may be used to enable automatic watchdog notification support.
 '
     },
     'element' => [
-      'Type',
       {
+        'name' => 'Type',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'ExitType',
-      '*Type',
-      'RemainAfterExit',
       {
+        'alias' => 'Type',
+        'name' => 'ExitType'
+      },
+      {
+        'name' => 'RemainAfterExit',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -848,8 +850,8 @@ may be used to enable automatic watchdog notification support.
           'yes'
         ]
       },
-      'GuessMainPID',
       {
+        'name' => 'GuessMainPID',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'boolean',
@@ -858,74 +860,107 @@ may be used to enable automatic watchdog notification support.
           'yes'
         ]
       },
-      'PIDFile',
       {
+        'name' => 'PIDFile',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'BusName',
-      '*PIDFile',
-      'ExecStart',
+      {
+        'alias' => 'PIDFile',
+        'name' => 'BusName'
+      },
       {
         'cargo' => {
           'type' => 'leaf',
           'value_type' => 'uniline'
         },
+        'name' => 'ExecStart',
         'type' => 'list'
       },
-      'ExecStartPre',
-      '*ExecStart',
-      'ExecStartPost',
-      '*ExecStart',
-      'ExecCondition',
-      '*ExecStart',
-      'ExecReload',
-      '*ExecStart',
-      'ExecReloadPost',
-      '*ExecStart',
-      'ExecStop',
-      '*ExecStart',
-      'ExecStopPost',
-      '*ExecStart',
-      'RestartSec',
       {
+        'alias' => 'ExecStart',
+        'name' => 'ExecStartPre'
+      },
+      {
+        'alias' => 'ExecStart',
+        'name' => 'ExecStartPost'
+      },
+      {
+        'alias' => 'ExecStart',
+        'name' => 'ExecCondition'
+      },
+      {
+        'alias' => 'ExecStart',
+        'name' => 'ExecReload'
+      },
+      {
+        'alias' => 'ExecStart',
+        'name' => 'ExecReloadPost'
+      },
+      {
+        'alias' => 'ExecStart',
+        'name' => 'ExecStop'
+      },
+      {
+        'alias' => 'ExecStart',
+        'name' => 'ExecStopPost'
+      },
+      {
+        'name' => 'RestartSec',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'RestartSteps',
-      '*RestartSec',
-      'RestartMaxDelaySec',
-      '*RestartSec',
-      'TimeoutStartSec',
-      '*RestartSec',
-      'TimeoutStopSec',
-      '*RestartSec',
-      'TimeoutAbortSec',
-      '*RestartSec',
-      'TimeoutSec',
-      '*RestartSec',
-      'TimeoutStartFailureMode',
+      {
+        'alias' => 'RestartSec',
+        'name' => 'RestartSteps'
+      },
+      {
+        'alias' => 'RestartSec',
+        'name' => 'RestartMaxDelaySec'
+      },
+      {
+        'alias' => 'RestartSec',
+        'name' => 'TimeoutStartSec'
+      },
+      {
+        'alias' => 'RestartSec',
+        'name' => 'TimeoutStopSec'
+      },
+      {
+        'alias' => 'RestartSec',
+        'name' => 'TimeoutAbortSec'
+      },
+      {
+        'alias' => 'RestartSec',
+        'name' => 'TimeoutSec'
+      },
       {
         'choice' => [
           'abort',
           'kill',
           'terminate'
         ],
+        'name' => 'TimeoutStartFailureMode',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'TimeoutStopFailureMode',
-      '*TimeoutStartFailureMode',
-      'RuntimeMaxSec',
       {
+        'alias' => 'TimeoutStartFailureMode',
+        'name' => 'TimeoutStopFailureMode'
+      },
+      {
+        'name' => 'RuntimeMaxSec',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'RuntimeRandomizedExtraSec',
-      '*RuntimeMaxSec',
-      'WatchdogSec',
-      '*RuntimeMaxSec',
-      'Restart',
+      {
+        'alias' => 'RuntimeMaxSec',
+        'name' => 'RuntimeRandomizedExtraSec'
+      },
+      {
+        'alias' => 'RuntimeMaxSec',
+        'name' => 'WatchdogSec'
+      },
       {
         'choice' => [
           'always',
@@ -936,22 +971,29 @@ may be used to enable automatic watchdog notification support.
           'on-success',
           'on-watchdog'
         ],
+        'name' => 'Restart',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'RestartMode',
       {
+        'name' => 'RestartMode',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'SuccessExitStatus',
-      '*RestartMode',
-      'RestartPreventExitStatus',
-      '*RestartMode',
-      'RestartForceExitStatus',
-      '*RestartMode',
-      'RootDirectoryStartOnly',
       {
+        'alias' => 'RestartMode',
+        'name' => 'SuccessExitStatus'
+      },
+      {
+        'alias' => 'RestartMode',
+        'name' => 'RestartPreventExitStatus'
+      },
+      {
+        'alias' => 'RestartMode',
+        'name' => 'RestartForceExitStatus'
+      },
+      {
+        'name' => 'RootDirectoryStartOnly',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -960,12 +1002,11 @@ may be used to enable automatic watchdog notification support.
           'yes'
         ]
       },
-      'NonBlocking',
       {
+        'name' => 'NonBlocking',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'NotifyAccess',
       {
         'choice' => [
           'all',
@@ -973,17 +1014,19 @@ may be used to enable automatic watchdog notification support.
           'main',
           'none'
         ],
+        'name' => 'NotifyAccess',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'Sockets',
       {
+        'name' => 'Sockets',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'FileDescriptorStoreMax',
-      '*Sockets',
-      'FileDescriptorStorePreserve',
+      {
+        'alias' => 'Sockets',
+        'name' => 'FileDescriptorStoreMax'
+      },
       {
         'choice' => [
           'no',
@@ -991,50 +1034,61 @@ may be used to enable automatic watchdog notification support.
           'restart',
           'yes'
         ],
+        'name' => 'FileDescriptorStorePreserve',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'USBFunctionDescriptors',
       {
+        'name' => 'USBFunctionDescriptors',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'USBFunctionStrings',
-      '*USBFunctionDescriptors',
-      'OOMPolicy',
-      '*USBFunctionDescriptors',
-      'OpenFile',
-      '*USBFunctionDescriptors',
-      'ReloadSignal',
-      '*USBFunctionDescriptors',
-      'RefreshOnReload',
-      '*USBFunctionDescriptors',
-      'FailureAction',
       {
+        'alias' => 'USBFunctionDescriptors',
+        'name' => 'USBFunctionStrings'
+      },
+      {
+        'alias' => 'USBFunctionDescriptors',
+        'name' => 'OOMPolicy'
+      },
+      {
+        'alias' => 'USBFunctionDescriptors',
+        'name' => 'OpenFile'
+      },
+      {
+        'alias' => 'USBFunctionDescriptors',
+        'name' => 'ReloadSignal'
+      },
+      {
+        'alias' => 'USBFunctionDescriptors',
+        'name' => 'RefreshOnReload'
+      },
+      {
+        'name' => 'FailureAction',
         'type' => 'leaf',
         'value_type' => 'uniline',
         'warn' => 'FailureAction is now part of Unit.'
       },
-      'SuccessAction',
       {
+        'name' => 'SuccessAction',
         'type' => 'leaf',
         'value_type' => 'uniline',
         'warn' => 'SuccessAction is now part of Unit.'
       },
-      'StartLimitBurst',
       {
+        'name' => 'StartLimitBurst',
         'type' => 'leaf',
         'value_type' => 'uniline',
         'warn' => 'StartLimitBurst is now part of Unit.'
       },
-      'StartLimitInterval',
       {
+        'name' => 'StartLimitInterval',
         'type' => 'leaf',
         'value_type' => 'uniline',
         'warn' => 'service/StartLimitInterval is now Unit/StartLimitIntervalSec.'
       },
-      'RebootArgument',
       {
+        'name' => 'RebootArgument',
         'type' => 'leaf',
         'value_type' => 'uniline',
         'warn' => 'RebootArgument is now part of Unit.'

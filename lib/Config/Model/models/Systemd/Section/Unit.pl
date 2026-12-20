@@ -1129,70 +1129,101 @@ but adds dependencies of type C<Wants> instead
 of C<Requires>.'
     },
     'element' => [
-      'Description',
       {
+        'name' => 'Description',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'Documentation',
       {
         'cargo' => {
           'type' => 'leaf',
           'value_type' => 'uniline'
         },
+        'name' => 'Documentation',
         'type' => 'list'
       },
-      'Wants',
-      '*Documentation',
-      'Requires',
-      '*Documentation',
-      'Requisite',
-      '*Documentation',
-      'BindsTo',
-      '*Documentation',
-      'PartOf',
-      '*Documentation',
-      'Upholds',
       {
+        'alias' => 'Documentation',
+        'name' => 'Wants'
+      },
+      {
+        'alias' => 'Documentation',
+        'name' => 'Requires'
+      },
+      {
+        'alias' => 'Documentation',
+        'name' => 'Requisite'
+      },
+      {
+        'alias' => 'Documentation',
+        'name' => 'BindsTo'
+      },
+      {
+        'alias' => 'Documentation',
+        'name' => 'PartOf'
+      },
+      {
+        'name' => 'Upholds',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'Conflicts',
       {
         'cargo' => {
           'type' => 'leaf',
           'value_type' => 'uniline'
         },
+        'name' => 'Conflicts',
         'type' => 'list'
       },
-      'Before',
-      '*Conflicts',
-      'After',
-      '*Conflicts',
-      'OnFailure',
       {
+        'alias' => 'Conflicts',
+        'name' => 'Before'
+      },
+      {
+        'alias' => 'Conflicts',
+        'name' => 'After'
+      },
+      {
+        'name' => 'OnFailure',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'OnSuccess',
-      '*OnFailure',
-      'PropagatesReloadTo',
-      '*OnFailure',
-      'ReloadPropagatedFrom',
-      '*OnFailure',
-      'PropagatesStopTo',
-      '*OnFailure',
-      'StopPropagatedFrom',
-      '*OnFailure',
-      'JoinsNamespaceOf',
-      '*OnFailure',
-      'RequiresMountsFor',
-      '*OnFailure',
-      'WantsMountsFor',
-      '*OnFailure',
-      'OnSuccessJobMode',
-      '*OnFailure',
-      'OnFailureJobMode',
+      {
+        'alias' => 'OnFailure',
+        'name' => 'OnSuccess'
+      },
+      {
+        'alias' => 'OnFailure',
+        'name' => 'PropagatesReloadTo'
+      },
+      {
+        'alias' => 'OnFailure',
+        'name' => 'ReloadPropagatedFrom'
+      },
+      {
+        'alias' => 'OnFailure',
+        'name' => 'PropagatesStopTo'
+      },
+      {
+        'alias' => 'OnFailure',
+        'name' => 'StopPropagatedFrom'
+      },
+      {
+        'alias' => 'OnFailure',
+        'name' => 'JoinsNamespaceOf'
+      },
+      {
+        'alias' => 'OnFailure',
+        'name' => 'RequiresMountsFor'
+      },
+      {
+        'alias' => 'OnFailure',
+        'name' => 'WantsMountsFor'
+      },
+      {
+        'alias' => 'OnFailure',
+        'name' => 'OnSuccessJobMode'
+      },
       {
         'migrate_from' => {
           'formula' => '$unit',
@@ -1200,11 +1231,12 @@ of C<Requires>.'
             'unit' => '- OnFailureIsolate'
           }
         },
+        'name' => 'OnFailureJobMode',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'IgnoreOnIsolate',
       {
+        'name' => 'IgnoreOnIsolate',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -1212,33 +1244,8 @@ of C<Requires>.'
           'yes'
         ]
       },
-      'StopWhenUnneeded',
       {
-        'type' => 'leaf',
-        'upstream_default' => 'no',
-        'value_type' => 'boolean',
-        'write_as' => [
-          'no',
-          'yes'
-        ]
-      },
-      'RefuseManualStart',
-      {
-        'type' => 'leaf',
-        'value_type' => 'boolean',
-        'write_as' => [
-          'no',
-          'yes'
-        ]
-      },
-      'RefuseManualStop',
-      '*RefuseManualStart',
-      'AllowIsolate',
-      '*RefuseManualStart',
-      'DefaultDependencies',
-      '*RefuseManualStart',
-      'SurviveFinalKillSignal',
-      {
+        'name' => 'StopWhenUnneeded',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -1247,31 +1254,71 @@ of C<Requires>.'
           'yes'
         ]
       },
-      'CollectMode',
+      {
+        'name' => 'RefuseManualStart',
+        'type' => 'leaf',
+        'value_type' => 'boolean',
+        'write_as' => [
+          'no',
+          'yes'
+        ]
+      },
+      {
+        'alias' => 'RefuseManualStart',
+        'name' => 'RefuseManualStop'
+      },
+      {
+        'alias' => 'RefuseManualStart',
+        'name' => 'AllowIsolate'
+      },
+      {
+        'alias' => 'RefuseManualStart',
+        'name' => 'DefaultDependencies'
+      },
+      {
+        'name' => 'SurviveFinalKillSignal',
+        'type' => 'leaf',
+        'upstream_default' => 'no',
+        'value_type' => 'boolean',
+        'write_as' => [
+          'no',
+          'yes'
+        ]
+      },
       {
         'choice' => [
           'inactive',
           'inactive-or-failed'
         ],
+        'name' => 'CollectMode',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'FailureActionExitStatus',
       {
+        'name' => 'FailureActionExitStatus',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'SuccessActionExitStatus',
-      '*FailureActionExitStatus',
-      'JobTimeoutSec',
-      '*FailureActionExitStatus',
-      'JobRunningTimeoutSec',
-      '*FailureActionExitStatus',
-      'JobTimeoutAction',
-      '*FailureActionExitStatus',
-      'JobTimeoutRebootArgument',
-      '*FailureActionExitStatus',
-      'StartLimitAction',
+      {
+        'alias' => 'FailureActionExitStatus',
+        'name' => 'SuccessActionExitStatus'
+      },
+      {
+        'alias' => 'FailureActionExitStatus',
+        'name' => 'JobTimeoutSec'
+      },
+      {
+        'alias' => 'FailureActionExitStatus',
+        'name' => 'JobRunningTimeoutSec'
+      },
+      {
+        'alias' => 'FailureActionExitStatus',
+        'name' => 'JobTimeoutAction'
+      },
+      {
+        'alias' => 'FailureActionExitStatus',
+        'name' => 'JobTimeoutRebootArgument'
+      },
       {
         'choice' => [
           'exit',
@@ -1291,15 +1338,15 @@ of C<Requires>.'
           'soft-reboot',
           'soft-reboot-force'
         ],
+        'name' => 'StartLimitAction',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'SourcePath',
       {
+        'name' => 'SourcePath',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'ConditionArchitecture',
       {
         'cargo' => {
           'choice' => [
@@ -1337,39 +1384,61 @@ of C<Requires>.'
           'type' => 'leaf',
           'value_type' => 'enum'
         },
+        'name' => 'ConditionArchitecture',
         'type' => 'list'
       },
-      'ConditionFirmware',
       {
         'cargo' => {
           'type' => 'leaf',
           'value_type' => 'uniline'
         },
+        'name' => 'ConditionFirmware',
         'type' => 'list'
       },
-      'ConditionVirtualization',
-      '*ConditionFirmware',
-      'ConditionHost',
-      '*ConditionFirmware',
-      'ConditionFraction',
-      '*ConditionFirmware',
-      'ConditionKernelCommandLine',
-      '*ConditionFirmware',
-      'ConditionKernelVersion',
-      '*ConditionFirmware',
-      'ConditionVersion',
-      '*ConditionFirmware',
-      'ConditionCredential',
-      '*ConditionFirmware',
-      'ConditionEnvironment',
-      '*ConditionFirmware',
-      'ConditionSecurity',
-      '*ConditionFirmware',
-      'ConditionCapability',
-      '*ConditionFirmware',
-      'ConditionACPower',
-      '*ConditionFirmware',
-      'ConditionNeedsUpdate',
+      {
+        'alias' => 'ConditionFirmware',
+        'name' => 'ConditionVirtualization'
+      },
+      {
+        'alias' => 'ConditionFirmware',
+        'name' => 'ConditionHost'
+      },
+      {
+        'alias' => 'ConditionFirmware',
+        'name' => 'ConditionFraction'
+      },
+      {
+        'alias' => 'ConditionFirmware',
+        'name' => 'ConditionKernelCommandLine'
+      },
+      {
+        'alias' => 'ConditionFirmware',
+        'name' => 'ConditionKernelVersion'
+      },
+      {
+        'alias' => 'ConditionFirmware',
+        'name' => 'ConditionVersion'
+      },
+      {
+        'alias' => 'ConditionFirmware',
+        'name' => 'ConditionCredential'
+      },
+      {
+        'alias' => 'ConditionFirmware',
+        'name' => 'ConditionEnvironment'
+      },
+      {
+        'alias' => 'ConditionFirmware',
+        'name' => 'ConditionSecurity'
+      },
+      {
+        'alias' => 'ConditionFirmware',
+        'name' => 'ConditionCapability'
+      },
+      {
+        'alias' => 'ConditionFirmware',
+        'name' => 'ConditionACPower'
+      },
       {
         'cargo' => {
           'choice' => [
@@ -1381,9 +1450,9 @@ of C<Requires>.'
           'type' => 'leaf',
           'value_type' => 'enum'
         },
+        'name' => 'ConditionNeedsUpdate',
         'type' => 'list'
       },
-      'ConditionFirstBoot',
       {
         'cargo' => {
           'type' => 'leaf',
@@ -1393,151 +1462,268 @@ of C<Requires>.'
             'yes'
           ]
         },
+        'name' => 'ConditionFirstBoot',
         'type' => 'list'
       },
-      'ConditionPathExists',
       {
         'cargo' => {
           'type' => 'leaf',
           'value_type' => 'uniline'
         },
+        'name' => 'ConditionPathExists',
         'type' => 'list'
       },
-      'ConditionPathExistsGlob',
-      '*ConditionPathExists',
-      'ConditionPathIsDirectory',
-      '*ConditionPathExists',
-      'ConditionPathIsSymbolicLink',
-      '*ConditionPathExists',
-      'ConditionPathIsMountPoint',
-      '*ConditionPathExists',
-      'ConditionPathIsReadWrite',
-      '*ConditionPathExists',
-      'ConditionPathIsEncrypted',
-      '*ConditionPathExists',
-      'ConditionPathIsSocket',
-      '*ConditionPathExists',
-      'ConditionDirectoryNotEmpty',
-      '*ConditionPathExists',
-      'ConditionFileNotEmpty',
-      '*ConditionPathExists',
-      'ConditionFileIsExecutable',
-      '*ConditionPathExists',
-      'ConditionUser',
-      '*ConditionPathExists',
-      'ConditionGroup',
-      '*ConditionPathExists',
-      'ConditionControlGroupController',
-      '*ConditionPathExists',
-      'ConditionMemory',
-      '*ConditionPathExists',
-      'ConditionCPUs',
-      '*ConditionPathExists',
-      'ConditionCPUFeature',
-      '*ConditionPathExists',
-      'ConditionOSRelease',
-      '*ConditionPathExists',
-      'ConditionMachineTag',
-      '*ConditionPathExists',
-      'ConditionMemoryPressure',
-      '*ConditionPathExists',
-      'ConditionCPUPressure',
-      '*ConditionPathExists',
-      'ConditionIOPressure',
-      '*ConditionPathExists',
-      'ConditionKernelModuleLoaded',
-      '*ConditionPathExists',
-      'AssertArchitecture',
       {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionPathExistsGlob'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionPathIsDirectory'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionPathIsSymbolicLink'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionPathIsMountPoint'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionPathIsReadWrite'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionPathIsEncrypted'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionPathIsSocket'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionDirectoryNotEmpty'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionFileNotEmpty'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionFileIsExecutable'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionUser'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionGroup'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionControlGroupController'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionMemory'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionCPUs'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionCPUFeature'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionOSRelease'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionMachineTag'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionMemoryPressure'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionCPUPressure'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionIOPressure'
+      },
+      {
+        'alias' => 'ConditionPathExists',
+        'name' => 'ConditionKernelModuleLoaded'
+      },
+      {
+        'name' => 'AssertArchitecture',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'AssertVirtualization',
-      '*AssertArchitecture',
-      'AssertHost',
-      '*AssertArchitecture',
-      'AssertFraction',
-      '*AssertArchitecture',
-      'AssertKernelCommandLine',
-      '*AssertArchitecture',
-      'AssertKernelVersion',
-      '*AssertArchitecture',
-      'AssertVersion',
-      '*AssertArchitecture',
-      'AssertCredential',
-      '*AssertArchitecture',
-      'AssertEnvironment',
-      '*AssertArchitecture',
-      'AssertSecurity',
-      '*AssertArchitecture',
-      'AssertCapability',
-      '*AssertArchitecture',
-      'AssertACPower',
-      '*AssertArchitecture',
-      'AssertNeedsUpdate',
-      '*AssertArchitecture',
-      'AssertFirstBoot',
-      '*AssertArchitecture',
-      'AssertPathExists',
-      '*AssertArchitecture',
-      'AssertPathExistsGlob',
-      '*AssertArchitecture',
-      'AssertPathIsDirectory',
-      '*AssertArchitecture',
-      'AssertPathIsSymbolicLink',
-      '*AssertArchitecture',
-      'AssertPathIsMountPoint',
-      '*AssertArchitecture',
-      'AssertPathIsReadWrite',
-      '*AssertArchitecture',
-      'AssertPathIsEncrypted',
-      '*AssertArchitecture',
-      'AssertPathIsSocket',
-      '*AssertArchitecture',
-      'AssertDirectoryNotEmpty',
-      '*AssertArchitecture',
-      'AssertFileNotEmpty',
-      '*AssertArchitecture',
-      'AssertFileIsExecutable',
-      '*AssertArchitecture',
-      'AssertUser',
-      '*AssertArchitecture',
-      'AssertGroup',
-      '*AssertArchitecture',
-      'AssertControlGroupController',
-      '*AssertArchitecture',
-      'AssertMemory',
-      '*AssertArchitecture',
-      'AssertCPUs',
-      '*AssertArchitecture',
-      'AssertCPUFeature',
-      '*AssertArchitecture',
-      'AssertOSRelease',
-      '*AssertArchitecture',
-      'AssertMachineTag',
-      '*AssertArchitecture',
-      'AssertMemoryPressure',
-      '*AssertArchitecture',
-      'AssertCPUPressure',
-      '*AssertArchitecture',
-      'AssertIOPressure',
-      '*AssertArchitecture',
-      'AssertKernelModuleLoaded',
-      '*AssertArchitecture',
-      'StartLimitInterval',
       {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertVirtualization'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertHost'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertFraction'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertKernelCommandLine'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertKernelVersion'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertVersion'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertCredential'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertEnvironment'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertSecurity'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertCapability'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertACPower'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertNeedsUpdate'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertFirstBoot'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertPathExists'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertPathExistsGlob'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertPathIsDirectory'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertPathIsSymbolicLink'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertPathIsMountPoint'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertPathIsReadWrite'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertPathIsEncrypted'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertPathIsSocket'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertDirectoryNotEmpty'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertFileNotEmpty'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertFileIsExecutable'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertUser'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertGroup'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertControlGroupController'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertMemory'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertCPUs'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertCPUFeature'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertOSRelease'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertMachineTag'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertMemoryPressure'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertCPUPressure'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertIOPressure'
+      },
+      {
+        'alias' => 'AssertArchitecture',
+        'name' => 'AssertKernelModuleLoaded'
+      },
+      {
+        'name' => 'StartLimitInterval',
         'type' => 'leaf',
         'value_type' => 'uniline',
         'warn' => 'StartLimitInterval is now StartLimitIntervalSec.'
       },
-      'OnFailureIsolate',
       {
+        'name' => 'OnFailureIsolate',
         'type' => 'leaf',
         'value_type' => 'uniline',
         'warn' => 'OnFailureIsolate is now OnFailureJobMode.'
       }
     ],
-    'generated_by' => 'parse-man.pl from systemd 261 doc',
+    'generated_by' => 'parse-man.pl from systemd 263 doc',
     'license' => 'LGPLv2.1+',
     'name' => 'Systemd::Section::Unit',
     'status' => {

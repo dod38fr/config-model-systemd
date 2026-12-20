@@ -618,65 +618,89 @@ the specified special file is opened in read-write mode, if
 false, in read-only mode. Defaults to false.'
     },
     'element' => [
-      'ListenStream',
       {
         'cargo' => {
           'type' => 'leaf',
           'value_type' => 'uniline'
         },
+        'name' => 'ListenStream',
         'type' => 'list'
       },
-      'ListenDatagram',
-      '*ListenStream',
-      'ListenSequentialPacket',
-      '*ListenStream',
-      'ListenFIFO',
-      '*ListenStream',
-      'ListenSpecial',
-      '*ListenStream',
-      'ListenNetlink',
-      '*ListenStream',
-      'ListenMessageQueue',
-      '*ListenStream',
-      'ListenUSBFunction',
-      '*ListenStream',
-      'SocketProtocol',
+      {
+        'alias' => 'ListenStream',
+        'name' => 'ListenDatagram'
+      },
+      {
+        'alias' => 'ListenStream',
+        'name' => 'ListenSequentialPacket'
+      },
+      {
+        'alias' => 'ListenStream',
+        'name' => 'ListenFIFO'
+      },
+      {
+        'alias' => 'ListenStream',
+        'name' => 'ListenSpecial'
+      },
+      {
+        'alias' => 'ListenStream',
+        'name' => 'ListenNetlink'
+      },
+      {
+        'alias' => 'ListenStream',
+        'name' => 'ListenMessageQueue'
+      },
+      {
+        'alias' => 'ListenStream',
+        'name' => 'ListenUSBFunction'
+      },
       {
         'choice' => [
           'mptcp',
           'sctp',
           'udplite'
         ],
+        'name' => 'SocketProtocol',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'BindIPv6Only',
       {
         'choice' => [
           'both',
           'default',
           'ipv6-only'
         ],
+        'name' => 'BindIPv6Only',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'Backlog',
       {
+        'name' => 'Backlog',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'BindToDevice',
-      '*Backlog',
-      'SocketUser',
-      '*Backlog',
-      'SocketGroup',
-      '*Backlog',
-      'SocketMode',
-      '*Backlog',
-      'DirectoryMode',
-      '*Backlog',
-      'Accept',
       {
+        'alias' => 'Backlog',
+        'name' => 'BindToDevice'
+      },
+      {
+        'alias' => 'Backlog',
+        'name' => 'SocketUser'
+      },
+      {
+        'alias' => 'Backlog',
+        'name' => 'SocketGroup'
+      },
+      {
+        'alias' => 'Backlog',
+        'name' => 'SocketMode'
+      },
+      {
+        'alias' => 'Backlog',
+        'name' => 'DirectoryMode'
+      },
+      {
+        'name' => 'Accept',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -685,19 +709,25 @@ false, in read-only mode. Defaults to false.'
           'yes'
         ]
       },
-      'Writable',
-      '*Accept',
-      'FlushPending',
-      '*Accept',
-      'MaxConnections',
       {
+        'alias' => 'Accept',
+        'name' => 'Writable'
+      },
+      {
+        'alias' => 'Accept',
+        'name' => 'FlushPending'
+      },
+      {
+        'name' => 'MaxConnections',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'MaxConnectionsPerSource',
-      '*MaxConnections',
-      'KeepAlive',
       {
+        'alias' => 'MaxConnections',
+        'name' => 'MaxConnectionsPerSource'
+      },
+      {
+        'name' => 'KeepAlive',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -706,26 +736,26 @@ false, in read-only mode. Defaults to false.'
           'yes'
         ]
       },
-      'KeepAliveTimeSec',
       {
+        'name' => 'KeepAliveTimeSec',
         'type' => 'leaf',
         'upstream_default' => '7200',
         'value_type' => 'integer'
       },
-      'KeepAliveIntervalSec',
       {
+        'name' => 'KeepAliveIntervalSec',
         'type' => 'leaf',
         'upstream_default' => '75',
         'value_type' => 'integer'
       },
-      'KeepAliveProbes',
       {
+        'name' => 'KeepAliveProbes',
         'type' => 'leaf',
         'upstream_default' => '9',
         'value_type' => 'integer'
       },
-      'NoDelay',
       {
+        'name' => 'NoDelay',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -734,32 +764,40 @@ false, in read-only mode. Defaults to false.'
           'yes'
         ]
       },
-      'Priority',
       {
+        'name' => 'Priority',
         'type' => 'leaf',
         'value_type' => 'integer'
       },
-      'DeferAcceptSec',
-      '*Priority',
-      'ReceiveBuffer',
+      {
+        'alias' => 'Priority',
+        'name' => 'DeferAcceptSec'
+      },
       {
         'match' => '^\\d+(?i)[KMG]$',
+        'name' => 'ReceiveBuffer',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'SendBuffer',
-      '*ReceiveBuffer',
-      'IPTOS',
       {
+        'alias' => 'ReceiveBuffer',
+        'name' => 'SendBuffer'
+      },
+      {
+        'name' => 'IPTOS',
         'type' => 'leaf',
         'value_type' => 'integer'
       },
-      'IPTTL',
-      '*IPTOS',
-      'Mark',
-      '*IPTOS',
-      'ReusePort',
       {
+        'alias' => 'IPTOS',
+        'name' => 'IPTTL'
+      },
+      {
+        'alias' => 'IPTOS',
+        'name' => 'Mark'
+      },
+      {
+        'name' => 'ReusePort',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -767,17 +805,21 @@ false, in read-only mode. Defaults to false.'
           'yes'
         ]
       },
-      'SmackLabel',
       {
+        'name' => 'SmackLabel',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'SmackLabelIPIn',
-      '*SmackLabel',
-      'SmackLabelIPOut',
-      '*SmackLabel',
-      'SELinuxContextFromNet',
       {
+        'alias' => 'SmackLabel',
+        'name' => 'SmackLabelIPIn'
+      },
+      {
+        'alias' => 'SmackLabel',
+        'name' => 'SmackLabelIPOut'
+      },
+      {
+        'name' => 'SELinuxContextFromNet',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -786,15 +828,17 @@ false, in read-only mode. Defaults to false.'
           'yes'
         ]
       },
-      'PipeSize',
       {
+        'name' => 'PipeSize',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'MessageQueueMaxMessages',
-      '*PipeSize',
-      'FreeBind',
       {
+        'alias' => 'PipeSize',
+        'name' => 'MessageQueueMaxMessages'
+      },
+      {
+        'name' => 'FreeBind',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -803,20 +847,32 @@ false, in read-only mode. Defaults to false.'
           'yes'
         ]
       },
-      'Transparent',
-      '*FreeBind',
-      'Broadcast',
-      '*FreeBind',
-      'PassCredentials',
-      '*FreeBind',
-      'PassPIDFD',
-      '*FreeBind',
-      'PassSecurity',
-      '*FreeBind',
-      'PassPacketInfo',
-      '*FreeBind',
-      'AcceptFileDescriptors',
       {
+        'alias' => 'FreeBind',
+        'name' => 'Transparent'
+      },
+      {
+        'alias' => 'FreeBind',
+        'name' => 'Broadcast'
+      },
+      {
+        'alias' => 'FreeBind',
+        'name' => 'PassCredentials'
+      },
+      {
+        'alias' => 'FreeBind',
+        'name' => 'PassPIDFD'
+      },
+      {
+        'alias' => 'FreeBind',
+        'name' => 'PassSecurity'
+      },
+      {
+        'alias' => 'FreeBind',
+        'name' => 'PassPacketInfo'
+      },
+      {
+        'name' => 'AcceptFileDescriptors',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'boolean',
@@ -825,7 +881,6 @@ false, in read-only mode. Defaults to false.'
           'yes'
         ]
       },
-      'Timestamping',
       {
         'choice' => [
           'ns',
@@ -835,37 +890,46 @@ false, in read-only mode. Defaults to false.'
           'usec',
           "\x{3bc}s"
         ],
+        'name' => 'Timestamping',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'TCPCongestion',
       {
+        'name' => 'TCPCongestion',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'ExecStartPre',
       {
         'cargo' => {
           'type' => 'leaf',
           'value_type' => 'uniline'
         },
+        'name' => 'ExecStartPre',
         'type' => 'list'
       },
-      'ExecStartPost',
-      '*ExecStartPre',
-      'ExecStopPre',
-      '*ExecStartPre',
-      'ExecStopPost',
-      '*ExecStartPre',
-      'TimeoutSec',
       {
+        'alias' => 'ExecStartPre',
+        'name' => 'ExecStartPost'
+      },
+      {
+        'alias' => 'ExecStartPre',
+        'name' => 'ExecStopPre'
+      },
+      {
+        'alias' => 'ExecStartPre',
+        'name' => 'ExecStopPost'
+      },
+      {
+        'name' => 'TimeoutSec',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'Service',
-      '*TimeoutSec',
-      'RemoveOnStop',
       {
+        'alias' => 'TimeoutSec',
+        'name' => 'Service'
+      },
+      {
+        'name' => 'RemoveOnStop',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -874,28 +938,38 @@ false, in read-only mode. Defaults to false.'
           'yes'
         ]
       },
-      'Symlinks',
       {
+        'name' => 'Symlinks',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'FileDescriptorName',
-      '*Symlinks',
-      'TriggerLimitIntervalSec',
-      '*Symlinks',
-      'TriggerLimitBurst',
-      '*Symlinks',
-      'PollLimitIntervalSec',
-      '*Symlinks',
-      'PollLimitBurst',
-      '*Symlinks',
-      'DeferTrigger',
+      {
+        'alias' => 'Symlinks',
+        'name' => 'FileDescriptorName'
+      },
+      {
+        'alias' => 'Symlinks',
+        'name' => 'TriggerLimitIntervalSec'
+      },
+      {
+        'alias' => 'Symlinks',
+        'name' => 'TriggerLimitBurst'
+      },
+      {
+        'alias' => 'Symlinks',
+        'name' => 'PollLimitIntervalSec'
+      },
+      {
+        'alias' => 'Symlinks',
+        'name' => 'PollLimitBurst'
+      },
       {
         'choice' => [
           'no',
           'patient',
           'yes'
         ],
+        'name' => 'DeferTrigger',
         'replace' => {
           '0' => 'no',
           '1' => 'yes',
@@ -906,13 +980,13 @@ false, in read-only mode. Defaults to false.'
         'upstream_default' => 'no',
         'value_type' => 'enum'
       },
-      'DeferTriggerMaxSec',
       {
+        'name' => 'DeferTriggerMaxSec',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'PassFileDescriptorsToExec',
       {
+        'name' => 'PassFileDescriptorsToExec',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -922,7 +996,7 @@ false, in read-only mode. Defaults to false.'
         ]
       }
     ],
-    'generated_by' => 'parse-man.pl from systemd 261 doc',
+    'generated_by' => 'parse-man.pl from systemd 263 doc',
     'license' => 'LGPLv2.1+',
     'name' => 'Systemd::Section::Socket'
   }

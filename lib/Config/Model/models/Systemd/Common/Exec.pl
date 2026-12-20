@@ -2667,27 +2667,33 @@ that setting this parameter might result in additional dependencies to be added 
 above).'
     },
     'element' => [
-      'ExecSearchPath',
       {
         'cargo' => {
           'type' => 'leaf',
           'value_type' => 'uniline'
         },
+        'name' => 'ExecSearchPath',
         'type' => 'list'
       },
-      'WorkingDirectory',
       {
+        'name' => 'WorkingDirectory',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'RootDirectory',
-      '*WorkingDirectory',
-      'RootImage',
-      '*WorkingDirectory',
-      'RootImageOptions',
-      '*WorkingDirectory',
-      'RootEphemeral',
       {
+        'alias' => 'WorkingDirectory',
+        'name' => 'RootDirectory'
+      },
+      {
+        'alias' => 'WorkingDirectory',
+        'name' => 'RootImage'
+      },
+      {
+        'alias' => 'WorkingDirectory',
+        'name' => 'RootImageOptions'
+      },
+      {
+        'name' => 'RootEphemeral',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -2695,25 +2701,37 @@ above).'
           'yes'
         ]
       },
-      'RootHash',
       {
+        'name' => 'RootHash',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'RootHashSignature',
-      '*RootHash',
-      'RootVerity',
-      '*RootHash',
-      'RootImagePolicy',
-      '*RootHash',
-      'MountImagePolicy',
-      '*RootHash',
-      'ExtensionImagePolicy',
-      '*RootHash',
-      'RootMStack',
-      '*RootHash',
-      'MountAPIVFS',
       {
+        'alias' => 'RootHash',
+        'name' => 'RootHashSignature'
+      },
+      {
+        'alias' => 'RootHash',
+        'name' => 'RootVerity'
+      },
+      {
+        'alias' => 'RootHash',
+        'name' => 'RootImagePolicy'
+      },
+      {
+        'alias' => 'RootHash',
+        'name' => 'MountImagePolicy'
+      },
+      {
+        'alias' => 'RootHash',
+        'name' => 'ExtensionImagePolicy'
+      },
+      {
+        'alias' => 'RootHash',
+        'name' => 'RootMStack'
+      },
+      {
+        'name' => 'MountAPIVFS',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -2721,9 +2739,10 @@ above).'
           'yes'
         ]
       },
-      'BindLogSockets',
-      '*MountAPIVFS',
-      'ProtectProc',
+      {
+        'alias' => 'MountAPIVFS',
+        'name' => 'BindLogSockets'
+      },
       {
         'choice' => [
           'default',
@@ -2731,43 +2750,54 @@ above).'
           'noaccess',
           'ptraceable'
         ],
+        'name' => 'ProtectProc',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'ProcSubset',
       {
         'choice' => [
           'all',
           'pid'
         ],
+        'name' => 'ProcSubset',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'BindPaths',
       {
         'cargo' => {
           'type' => 'leaf',
           'value_type' => 'uniline'
         },
+        'name' => 'BindPaths',
         'type' => 'list'
       },
-      'BindReadOnlyPaths',
-      '*BindPaths',
-      'MountImages',
-      '*BindPaths',
-      'ExtensionImages',
-      '*BindPaths',
-      'ExtensionDirectories',
-      '*BindPaths',
-      'User',
       {
+        'alias' => 'BindPaths',
+        'name' => 'BindReadOnlyPaths'
+      },
+      {
+        'alias' => 'BindPaths',
+        'name' => 'MountImages'
+      },
+      {
+        'alias' => 'BindPaths',
+        'name' => 'ExtensionImages'
+      },
+      {
+        'alias' => 'BindPaths',
+        'name' => 'ExtensionDirectories'
+      },
+      {
+        'name' => 'User',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'Group',
-      '*User',
-      'DynamicUser',
       {
+        'alias' => 'User',
+        'name' => 'Group'
+      },
+      {
+        'name' => 'DynamicUser',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -2776,16 +2806,16 @@ above).'
           'yes'
         ]
       },
-      'SupplementaryGroups',
       {
         'cargo' => {
           'type' => 'leaf',
           'value_type' => 'uniline'
         },
+        'name' => 'SupplementaryGroups',
         'type' => 'list'
       },
-      'SetLoginEnvironment',
       {
+        'name' => 'SetLoginEnvironment',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -2793,17 +2823,21 @@ above).'
           'yes'
         ]
       },
-      'PAMName',
       {
+        'name' => 'PAMName',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'CapabilityBoundingSet',
-      '*PAMName',
-      'AmbientCapabilities',
-      '*PAMName',
-      'NoNewPrivileges',
       {
+        'alias' => 'PAMName',
+        'name' => 'CapabilityBoundingSet'
+      },
+      {
+        'alias' => 'PAMName',
+        'name' => 'AmbientCapabilities'
+      },
+      {
+        'name' => 'NoNewPrivileges',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -2812,76 +2846,117 @@ above).'
           'yes'
         ]
       },
-      'SecureBits',
       {
+        'name' => 'SecureBits',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'SELinuxContext',
-      '*SecureBits',
-      'AppArmorProfile',
-      '*SecureBits',
-      'SmackProcessLabel',
-      '*SecureBits',
-      'LimitCPU',
-      '*SecureBits',
-      'LimitFSIZE',
-      '*SecureBits',
-      'LimitDATA',
-      '*SecureBits',
-      'LimitSTACK',
-      '*SecureBits',
-      'LimitCORE',
-      '*SecureBits',
-      'LimitRSS',
-      '*SecureBits',
-      'LimitNOFILE',
-      '*SecureBits',
-      'LimitAS',
-      '*SecureBits',
-      'LimitNPROC',
-      '*SecureBits',
-      'LimitMEMLOCK',
-      '*SecureBits',
-      'LimitLOCKS',
-      '*SecureBits',
-      'LimitSIGPENDING',
-      '*SecureBits',
-      'LimitMSGQUEUE',
-      '*SecureBits',
-      'LimitNICE',
-      '*SecureBits',
-      'LimitRTPRIO',
-      '*SecureBits',
-      'LimitRTTIME',
-      '*SecureBits',
-      'UMask',
-      '*SecureBits',
-      'CoredumpFilter',
-      '*SecureBits',
-      'KeyringMode',
+      {
+        'alias' => 'SecureBits',
+        'name' => 'SELinuxContext'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'AppArmorProfile'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'SmackProcessLabel'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'LimitCPU'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'LimitFSIZE'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'LimitDATA'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'LimitSTACK'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'LimitCORE'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'LimitRSS'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'LimitNOFILE'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'LimitAS'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'LimitNPROC'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'LimitMEMLOCK'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'LimitLOCKS'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'LimitSIGPENDING'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'LimitMSGQUEUE'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'LimitNICE'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'LimitRTPRIO'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'LimitRTTIME'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'UMask'
+      },
+      {
+        'alias' => 'SecureBits',
+        'name' => 'CoredumpFilter'
+      },
       {
         'choice' => [
           'inherit',
           'private',
           'shared'
         ],
+        'name' => 'KeyringMode',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'OOMScoreAdjust',
       {
         'max' => '1000',
         'min' => '-1000',
+        'name' => 'OOMScoreAdjust',
         'type' => 'leaf',
         'value_type' => 'integer'
       },
-      'TimerSlackNSec',
       {
+        'name' => 'TimerSlackNSec',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'Personality',
       {
         'choice' => [
           'arm',
@@ -2897,11 +2972,12 @@ above).'
           'x86',
           'x86-64'
         ],
+        'name' => 'Personality',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'IgnoreSIGPIPE',
       {
+        'name' => 'IgnoreSIGPIPE',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -2909,14 +2985,13 @@ above).'
           'yes'
         ]
       },
-      'Nice',
       {
         'max' => '19',
         'min' => '-20',
+        'name' => 'Nice',
         'type' => 'leaf',
         'value_type' => 'integer'
       },
-      'CPUSchedulingPolicy',
       {
         'choice' => [
           'batch',
@@ -2926,16 +3001,17 @@ above).'
           'other',
           'rr'
         ],
+        'name' => 'CPUSchedulingPolicy',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'CPUSchedulingPriority',
       {
+        'name' => 'CPUSchedulingPriority',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'CPUSchedulingResetOnFork',
       {
+        'name' => 'CPUSchedulingResetOnFork',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -2944,22 +3020,23 @@ above).'
           'yes'
         ]
       },
-      'CPUAffinity',
       {
         'cargo' => {
           'type' => 'leaf',
           'value_type' => 'uniline'
         },
+        'name' => 'CPUAffinity',
         'type' => 'list'
       },
-      'NUMAPolicy',
       {
+        'name' => 'NUMAPolicy',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'NUMAMask',
-      '*NUMAPolicy',
-      'IOSchedulingClass',
+      {
+        'alias' => 'NUMAPolicy',
+        'name' => 'NUMAMask'
+      },
       {
         'choice' => [
           '0',
@@ -2971,18 +3048,18 @@ above).'
           'best-effort',
           'idle'
         ],
+        'name' => 'IOSchedulingClass',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'IOSchedulingPriority',
       {
         'max' => '7',
         'min' => '0',
+        'name' => 'IOSchedulingPriority',
         'type' => 'leaf',
         'upstream_default' => '4',
         'value_type' => 'integer'
       },
-      'ProtectSystem',
       {
         'choice' => [
           'full',
@@ -2990,6 +3067,7 @@ above).'
           'strict',
           'yes'
         ],
+        'name' => 'ProtectSystem',
         'replace' => {
           '0' => 'no',
           '1' => 'yes',
@@ -3000,7 +3078,6 @@ above).'
         'upstream_default' => 'no',
         'value_type' => 'enum'
       },
-      'ProtectHome',
       {
         'choice' => [
           'no',
@@ -3008,6 +3085,7 @@ above).'
           'tmpfs',
           'yes'
         ],
+        'name' => 'ProtectHome',
         'replace' => {
           '0' => 'no',
           '1' => 'yes',
@@ -3017,37 +3095,61 @@ above).'
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'RuntimeDirectory',
       {
+        'name' => 'RuntimeDirectory',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'StateDirectory',
-      '*RuntimeDirectory',
-      'CacheDirectory',
-      '*RuntimeDirectory',
-      'LogsDirectory',
-      '*RuntimeDirectory',
-      'ConfigurationDirectory',
-      '*RuntimeDirectory',
-      'RuntimeDirectoryMode',
-      '*RuntimeDirectory',
-      'StateDirectoryMode',
-      '*RuntimeDirectory',
-      'CacheDirectoryMode',
-      '*RuntimeDirectory',
-      'LogsDirectoryMode',
-      '*RuntimeDirectory',
-      'ConfigurationDirectoryMode',
-      '*RuntimeDirectory',
-      'StateDirectoryQuota',
-      '*RuntimeDirectory',
-      'CacheDirectoryQuota',
-      '*RuntimeDirectory',
-      'LogsDirectoryQuota',
-      '*RuntimeDirectory',
-      'StateDirectoryAccounting',
       {
+        'alias' => 'RuntimeDirectory',
+        'name' => 'StateDirectory'
+      },
+      {
+        'alias' => 'RuntimeDirectory',
+        'name' => 'CacheDirectory'
+      },
+      {
+        'alias' => 'RuntimeDirectory',
+        'name' => 'LogsDirectory'
+      },
+      {
+        'alias' => 'RuntimeDirectory',
+        'name' => 'ConfigurationDirectory'
+      },
+      {
+        'alias' => 'RuntimeDirectory',
+        'name' => 'RuntimeDirectoryMode'
+      },
+      {
+        'alias' => 'RuntimeDirectory',
+        'name' => 'StateDirectoryMode'
+      },
+      {
+        'alias' => 'RuntimeDirectory',
+        'name' => 'CacheDirectoryMode'
+      },
+      {
+        'alias' => 'RuntimeDirectory',
+        'name' => 'LogsDirectoryMode'
+      },
+      {
+        'alias' => 'RuntimeDirectory',
+        'name' => 'ConfigurationDirectoryMode'
+      },
+      {
+        'alias' => 'RuntimeDirectory',
+        'name' => 'StateDirectoryQuota'
+      },
+      {
+        'alias' => 'RuntimeDirectory',
+        'name' => 'CacheDirectoryQuota'
+      },
+      {
+        'alias' => 'RuntimeDirectory',
+        'name' => 'LogsDirectoryQuota'
+      },
+      {
+        'name' => 'StateDirectoryAccounting',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -3056,17 +3158,21 @@ above).'
           'yes'
         ]
       },
-      'CacheDirectoryAccounting',
-      '*StateDirectoryAccounting',
-      'LogsDirectoryAccounting',
-      '*StateDirectoryAccounting',
-      'RuntimeDirectoryPreserve',
+      {
+        'alias' => 'StateDirectoryAccounting',
+        'name' => 'CacheDirectoryAccounting'
+      },
+      {
+        'alias' => 'StateDirectoryAccounting',
+        'name' => 'LogsDirectoryAccounting'
+      },
       {
         'choice' => [
           'no',
           'restart',
           'yes'
         ],
+        'name' => 'RuntimeDirectoryPreserve',
         'replace' => {
           '0' => 'no',
           '1' => 'yes',
@@ -3076,36 +3182,46 @@ above).'
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'TimeoutCleanSec',
       {
+        'name' => 'TimeoutCleanSec',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'ReadWritePaths',
       {
         'cargo' => {
           'type' => 'leaf',
           'value_type' => 'uniline'
         },
+        'name' => 'ReadWritePaths',
         'type' => 'list'
       },
-      'ReadOnlyPaths',
-      '*ReadWritePaths',
-      'InaccessiblePaths',
-      '*ReadWritePaths',
-      'ExecPaths',
-      '*ReadWritePaths',
-      'NoExecPaths',
-      '*ReadWritePaths',
-      'TemporaryFileSystem',
-      '*ReadWritePaths',
-      'PrivateTmp',
+      {
+        'alias' => 'ReadWritePaths',
+        'name' => 'ReadOnlyPaths'
+      },
+      {
+        'alias' => 'ReadWritePaths',
+        'name' => 'InaccessiblePaths'
+      },
+      {
+        'alias' => 'ReadWritePaths',
+        'name' => 'ExecPaths'
+      },
+      {
+        'alias' => 'ReadWritePaths',
+        'name' => 'NoExecPaths'
+      },
+      {
+        'alias' => 'ReadWritePaths',
+        'name' => 'TemporaryFileSystem'
+      },
       {
         'choice' => [
           'disconnected',
           'no',
           'yes'
         ],
+        'name' => 'PrivateTmp',
         'replace' => {
           '0' => 'no',
           '1' => 'yes',
@@ -3115,8 +3231,8 @@ above).'
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'PrivateDevices',
       {
+        'name' => 'PrivateDevices',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -3125,17 +3241,21 @@ above).'
           'yes'
         ]
       },
-      'PrivateNetwork',
-      '*PrivateDevices',
-      'UserNamespacePath',
       {
+        'alias' => 'PrivateDevices',
+        'name' => 'PrivateNetwork'
+      },
+      {
+        'name' => 'UserNamespacePath',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'NetworkNamespacePath',
-      '*UserNamespacePath',
-      'PrivateIPC',
       {
+        'alias' => 'UserNamespacePath',
+        'name' => 'NetworkNamespacePath'
+      },
+      {
+        'name' => 'PrivateIPC',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -3144,13 +3264,13 @@ above).'
           'yes'
         ]
       },
-      'IPCNamespacePath',
       {
+        'name' => 'IPCNamespacePath',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'MemoryKSM',
       {
+        'name' => 'MemoryKSM',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -3158,13 +3278,13 @@ above).'
           'yes'
         ]
       },
-      'MemoryTHP',
       {
+        'name' => 'MemoryTHP',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'PrivatePIDs',
       {
+        'name' => 'PrivatePIDs',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -3173,7 +3293,6 @@ above).'
           'yes'
         ]
       },
-      'PrivateUsers',
       {
         'choice' => [
           'full',
@@ -3183,6 +3302,7 @@ above).'
           'self',
           'yes'
         ],
+        'name' => 'PrivateUsers',
         'replace' => {
           '0' => 'no',
           '1' => 'yes',
@@ -3193,13 +3313,13 @@ above).'
         'upstream_default' => 'no',
         'value_type' => 'enum'
       },
-      'ProtectHostname',
       {
         'choice' => [
           'no',
           'private',
           'yes'
         ],
+        'name' => 'ProtectHostname',
         'replace' => {
           '0' => 'no',
           '1' => 'yes',
@@ -3210,8 +3330,8 @@ above).'
         'upstream_default' => 'no',
         'value_type' => 'enum'
       },
-      'ProtectClock',
       {
+        'name' => 'ProtectClock',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -3220,12 +3340,16 @@ above).'
           'yes'
         ]
       },
-      'ProtectKernelTunables',
-      '*ProtectClock',
-      'ProtectKernelModules',
-      '*ProtectClock',
-      'ProtectKernelLogs',
       {
+        'alias' => 'ProtectClock',
+        'name' => 'ProtectKernelTunables'
+      },
+      {
+        'alias' => 'ProtectClock',
+        'name' => 'ProtectKernelModules'
+      },
+      {
+        'name' => 'ProtectKernelLogs',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -3233,7 +3357,6 @@ above).'
           'yes'
         ]
       },
-      'ProtectControlGroups',
       {
         'choice' => [
           'no',
@@ -3241,6 +3364,7 @@ above).'
           'strict',
           'yes'
         ],
+        'name' => 'ProtectControlGroups',
         'replace' => {
           '0' => 'no',
           '1' => 'yes',
@@ -3251,19 +3375,25 @@ above).'
         'upstream_default' => 'no',
         'value_type' => 'enum'
       },
-      'RestrictAddressFamilies',
       {
+        'name' => 'RestrictAddressFamilies',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'RestrictFileSystems',
-      '*RestrictAddressFamilies',
-      'RestrictNamespaces',
-      '*RestrictAddressFamilies',
-      'DelegateNamespaces',
-      '*RestrictAddressFamilies',
-      'PrivateBPF',
       {
+        'alias' => 'RestrictAddressFamilies',
+        'name' => 'RestrictFileSystems'
+      },
+      {
+        'alias' => 'RestrictAddressFamilies',
+        'name' => 'RestrictNamespaces'
+      },
+      {
+        'alias' => 'RestrictAddressFamilies',
+        'name' => 'DelegateNamespaces'
+      },
+      {
+        'name' => 'PrivateBPF',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -3272,19 +3402,25 @@ above).'
           'yes'
         ]
       },
-      'BPFDelegateCommands',
       {
+        'name' => 'BPFDelegateCommands',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'BPFDelegateMaps',
-      '*BPFDelegateCommands',
-      'BPFDelegatePrograms',
-      '*BPFDelegateCommands',
-      'BPFDelegateAttachments',
-      '*BPFDelegateCommands',
-      'LockPersonality',
       {
+        'alias' => 'BPFDelegateCommands',
+        'name' => 'BPFDelegateMaps'
+      },
+      {
+        'alias' => 'BPFDelegateCommands',
+        'name' => 'BPFDelegatePrograms'
+      },
+      {
+        'alias' => 'BPFDelegateCommands',
+        'name' => 'BPFDelegateAttachments'
+      },
+      {
+        'name' => 'LockPersonality',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -3292,10 +3428,12 @@ above).'
           'yes'
         ]
       },
-      'MemoryDenyWriteExecute',
-      '*LockPersonality',
-      'RestrictRealtime',
       {
+        'alias' => 'LockPersonality',
+        'name' => 'MemoryDenyWriteExecute'
+      },
+      {
+        'name' => 'RestrictRealtime',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -3304,8 +3442,8 @@ above).'
           'yes'
         ]
       },
-      'RestrictSUIDSGID',
       {
+        'name' => 'RestrictSUIDSGID',
         'type' => 'leaf',
         'value_type' => 'boolean',
         'write_as' => [
@@ -3313,10 +3451,12 @@ above).'
           'yes'
         ]
       },
-      'RemoveIPC',
-      '*RestrictSUIDSGID',
-      'PrivateMounts',
       {
+        'alias' => 'RestrictSUIDSGID',
+        'name' => 'RemoveIPC'
+      },
+      {
+        'name' => 'PrivateMounts',
         'type' => 'leaf',
         'upstream_default' => 'no',
         'value_type' => 'boolean',
@@ -3325,43 +3465,52 @@ above).'
           'yes'
         ]
       },
-      'MountFlags',
       {
+        'name' => 'MountFlags',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'SystemCallFilter',
       {
         'cargo' => {
           'type' => 'leaf',
           'value_type' => 'uniline'
         },
+        'name' => 'SystemCallFilter',
         'type' => 'list'
       },
-      'SystemCallErrorNumber',
       {
+        'name' => 'SystemCallErrorNumber',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'SystemCallArchitectures',
-      '*SystemCallErrorNumber',
-      'SystemCallLog',
+      {
+        'alias' => 'SystemCallErrorNumber',
+        'name' => 'SystemCallArchitectures'
+      },
       {
         'cargo' => {
           'type' => 'leaf',
           'value_type' => 'uniline'
         },
+        'name' => 'SystemCallLog',
         'type' => 'list'
       },
-      'Environment',
-      '*SystemCallLog',
-      'EnvironmentFile',
-      '*SystemCallLog',
-      'PassEnvironment',
-      '*SystemCallLog',
-      'UnsetEnvironment',
-      '*SystemCallLog',
-      'StandardInput',
+      {
+        'alias' => 'SystemCallLog',
+        'name' => 'Environment'
+      },
+      {
+        'alias' => 'SystemCallLog',
+        'name' => 'EnvironmentFile'
+      },
+      {
+        'alias' => 'SystemCallLog',
+        'name' => 'PassEnvironment'
+      },
+      {
+        'alias' => 'SystemCallLog',
+        'name' => 'UnsetEnvironment'
+      },
       {
         'choice' => [
           'data',
@@ -3371,10 +3520,10 @@ above).'
           'tty-fail',
           'tty-force'
         ],
+        'name' => 'StandardInput',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'StandardOutput',
       {
         'choice' => [
           'inherit',
@@ -3386,38 +3535,61 @@ above).'
           'socket',
           'tty'
         ],
+        'name' => 'StandardOutput',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'StandardError',
       {
+        'name' => 'StandardError',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'StandardInputText',
-      '*StandardError',
-      'StandardInputData',
-      '*StandardError',
-      'LogLevelMax',
-      '*StandardError',
-      'LogExtraFields',
-      '*StandardError',
-      'LogRateLimitIntervalSec',
-      '*StandardError',
-      'LogRateLimitBurst',
-      '*StandardError',
-      'LogFilterPatterns',
-      '*StandardError',
-      'LogNamespace',
-      '*StandardError',
-      'SyslogIdentifier',
-      '*StandardError',
-      'SyslogFacility',
-      '*StandardError',
-      'SyslogLevel',
-      '*StandardError',
-      'SyslogLevelPrefix',
       {
+        'alias' => 'StandardError',
+        'name' => 'StandardInputText'
+      },
+      {
+        'alias' => 'StandardError',
+        'name' => 'StandardInputData'
+      },
+      {
+        'alias' => 'StandardError',
+        'name' => 'LogLevelMax'
+      },
+      {
+        'alias' => 'StandardError',
+        'name' => 'LogExtraFields'
+      },
+      {
+        'alias' => 'StandardError',
+        'name' => 'LogRateLimitIntervalSec'
+      },
+      {
+        'alias' => 'StandardError',
+        'name' => 'LogRateLimitBurst'
+      },
+      {
+        'alias' => 'StandardError',
+        'name' => 'LogFilterPatterns'
+      },
+      {
+        'alias' => 'StandardError',
+        'name' => 'LogNamespace'
+      },
+      {
+        'alias' => 'StandardError',
+        'name' => 'SyslogIdentifier'
+      },
+      {
+        'alias' => 'StandardError',
+        'name' => 'SyslogFacility'
+      },
+      {
+        'alias' => 'StandardError',
+        'name' => 'SyslogLevel'
+      },
+      {
+        'name' => 'SyslogLevelPrefix',
         'type' => 'leaf',
         'upstream_default' => 'yes',
         'value_type' => 'boolean',
@@ -3426,45 +3598,67 @@ above).'
           'yes'
         ]
       },
-      'TTYPath',
       {
+        'name' => 'TTYPath',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'TTYReset',
-      '*TTYPath',
-      'TTYVHangup',
-      '*TTYPath',
-      'TTYColumns',
-      '*TTYPath',
-      'TTYRows',
-      '*TTYPath',
-      'TTYVTDisallocate',
-      '*TTYPath',
-      'LoadCredential',
-      '*TTYPath',
-      'LoadCredentialEncrypted',
-      '*TTYPath',
-      'ImportCredential',
-      '*TTYPath',
-      'SetCredential',
-      '*TTYPath',
-      'SetCredentialEncrypted',
-      '*TTYPath',
-      'UtmpIdentifier',
-      '*TTYPath',
-      'UtmpMode',
+      {
+        'alias' => 'TTYPath',
+        'name' => 'TTYReset'
+      },
+      {
+        'alias' => 'TTYPath',
+        'name' => 'TTYVHangup'
+      },
+      {
+        'alias' => 'TTYPath',
+        'name' => 'TTYColumns'
+      },
+      {
+        'alias' => 'TTYPath',
+        'name' => 'TTYRows'
+      },
+      {
+        'alias' => 'TTYPath',
+        'name' => 'TTYVTDisallocate'
+      },
+      {
+        'alias' => 'TTYPath',
+        'name' => 'LoadCredential'
+      },
+      {
+        'alias' => 'TTYPath',
+        'name' => 'LoadCredentialEncrypted'
+      },
+      {
+        'alias' => 'TTYPath',
+        'name' => 'ImportCredential'
+      },
+      {
+        'alias' => 'TTYPath',
+        'name' => 'SetCredential'
+      },
+      {
+        'alias' => 'TTYPath',
+        'name' => 'SetCredentialEncrypted'
+      },
+      {
+        'alias' => 'TTYPath',
+        'name' => 'UtmpIdentifier'
+      },
       {
         'choice' => [
           'init',
           'login',
           'user'
         ],
+        'name' => 'UtmpMode',
         'type' => 'leaf',
         'value_type' => 'enum'
       }
     ],
-    'generated_by' => 'parse-man.pl from systemd 261 doc',
+    'generated_by' => 'parse-man.pl from systemd 263 doc',
     'license' => 'LGPLv2.1+',
     'name' => 'Systemd::Common::Exec'
   }

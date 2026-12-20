@@ -99,7 +99,6 @@ types whose activation may either never fail, or may succeed only a single time.
       'SuccessAction' => '*FailureAction'
     },
     'element' => [
-      'FailureAction',
       {
         'choice' => [
           'exit',
@@ -125,10 +124,10 @@ types whose activation may either never fail, or may succeed only a single time.
             'service' => '- - Service FailureAction'
           }
         },
+        'name' => 'FailureAction',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'SuccessAction',
       {
         'choice' => [
           'exit',
@@ -154,10 +153,10 @@ types whose activation may either never fail, or may succeed only a single time.
             'service' => '- - Service SuccessAction'
           }
         },
+        'name' => 'SuccessAction',
         'type' => 'leaf',
         'value_type' => 'enum'
       },
-      'StartLimitBurst',
       {
         'migrate_from' => {
           'formula' => '$service',
@@ -165,10 +164,10 @@ types whose activation may either never fail, or may succeed only a single time.
             'service' => '- - Service StartLimitBurst'
           }
         },
+        'name' => 'StartLimitBurst',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'StartLimitIntervalSec',
       {
         'migrate_from' => {
           'formula' => '$unit || $service',
@@ -178,10 +177,10 @@ types whose activation may either never fail, or may succeed only a single time.
             'unit' => '- StartLimitInterval'
           }
         },
+        'name' => 'StartLimitIntervalSec',
         'type' => 'leaf',
         'value_type' => 'uniline'
       },
-      'RebootArgument',
       {
         'migrate_from' => {
           'formula' => '$service',
@@ -189,6 +188,7 @@ types whose activation may either never fail, or may succeed only a single time.
             'service' => '- - Service RebootArgument'
           }
         },
+        'name' => 'RebootArgument',
         'type' => 'leaf',
         'value_type' => 'uniline'
       }
