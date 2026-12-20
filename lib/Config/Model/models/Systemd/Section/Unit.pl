@@ -485,11 +485,10 @@ Note that a C<Personality> setting in the same unit file has no effect on this
 condition. A special architecture name C<native> is mapped to the architecture the
 system manager itself is compiled for. The test may be negated by prepending an exclamation
 mark.',
-      'ConditionCPUFeature' => 'Verify that a given CPU feature is available via the C<CPUID>
-instruction. This condition only does something on i386 and x86-64 processors. On other
-processors it is assumed that the CPU does not support the given feature. It checks the leaves
-C<1>, C<7>, C<0x80000001>, and
-C<0x80000007>. Valid values are:
+      'ConditionCPUFeature' => 'On i386 and x86-64, verify that a given CPU feature is available via the
+C<CPUID> instruction. It checks the leaves C<1>,
+C<7>, C<0x80000001>, and C<0x80000007>. Valid
+values are:
 C<fpu>,
 C<vme>,
 C<de>,
@@ -540,7 +539,28 @@ C<rdtscp>,
 C<lm>,
 C<lahf_lm>,
 C<abm>,
-C<constant_tsc>.',
+C<constant_tsc>.
+
+On arm64, valid values are the corresponding arm64 feature names,
+such as
+C<asimd>,
+C<paca>,
+C<pacg>,
+C<bti>,
+C<mte>,
+among others. For the full list, see the documentation on
+L<ARM64 ELF hwcaps|https://docs.kernel.org/arch/arm64/elf_hwcaps.html>.
+
+To avoid ambiguities in mixed-architecture fleets, the value can be prefixed
+with the architecture name using the form C<ARCH.FEATURE>. If the
+architecture prefix does not match the running system, the condition evaluates
+to false. For example, one can specify C<arm64.bti> on arm64
+systems to check if C<bti> is supported. In this example,
+C<ConditionCPUFeature=arm64.bti> and
+C<ConditionCPUFeature=bti> are functionally equivalent.
+See C<ConditionArchitecture> for valid architecture names.
+
+On architectures other than x86 and arm64, it is assumed that the CPU does not support the given feature.',
       'ConditionCPUPressure' => 'Verify that the overall system (memory, CPU or IO) pressure is below or equal to a threshold.
 This setting takes a threshold value as argument. It can be specified as a simple percentage value,
 suffixed with C<%>, in which case the pressure will be measured as an average over the last
@@ -715,7 +735,18 @@ argument is a single tag pattern, which is compared against each of the configur
 shell-style globbing (C<*>, C<?>, C<[]>). The
 condition is satisfied if at least one of the configured tags matches the pattern. The test may be
 negated by prepending an exclamation mark, in which case it is satisfied if none of the configured
-tags matches.',
+tags matches.
+
+Tags may be parameterized with a value in the form
+C<key=value>; the
+C<=> and the value are part of the tag and thus part of the string the pattern is
+matched against. Hence C<ConditionMachineTag=role=webserver> matches the tag
+C<role=webserver> exactly, C<ConditionMachineTag=role=*> matches any
+value assigned to the C<role> key, and C<ConditionMachineTag=role>
+(without C<=>) does not match C<role=webserver>.
+See
+L<machine-info(5)>
+for the precise syntax of machine tags.',
       'ConditionMemory' => 'Verify that the specified amount of system memory is available to the current
 system. Takes a memory size in bytes as argument, optionally prefixed with a comparison operator
 C<< < >>, C<< <= >>, C<=> (or C<==>),
@@ -766,8 +797,10 @@ wildcard comparisons (C<*>, C<?>, C<[]>) are
 supported with the C<$=> (match) and C<!$=> (non-match).
 
 If the given key is not found in the file, the match is done against an empty value.',
-      'ConditionPathExists' => 'Check for the existence of a file. If the specified absolute path name does not exist,
-the condition will fail. If the absolute path name passed to
+      'ConditionPathExists' => 'Check for the existence of a path. This applies to any file system object (such as a
+regular file, directory, device node, FIFO, or socket), not only regular files. Symbolic links
+are followed, so a broken symbolic link is not considered to exist. If the specified absolute
+path name does not exist, the condition will fail. If the absolute path name passed to
 C<ConditionPathExists> is prefixed with an exclamation mark
 (C<!>), the test is negated, and the unit is only started if the path does not
 exist.',

@@ -854,6 +854,10 @@ processes running under the same UID. Please also note that the C<LimitNPROC> wi
 enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 C<TasksMax> (see L<systemd.resource-control(5)>) is typically a better choice than C<LimitNPROC>.
 
+These settings, including the defaults described below, do not affect commands prefixed with
+C<+>. Such commands inherit the resource limits of the service manager itself, which may be
+different.
+
 Resource limits not configured explicitly for a unit default to the value configured in the various
 C<DefaultLimitCPU>, C<DefaultLimitFSIZE>, \x{2026} options available in
 L<systemd-system.conf(5)>, and \x{2013}
@@ -1275,12 +1279,16 @@ option or special "all" value which will include all available NUMA nodes in the
 of NUMA nodes is not required for C<default> and C<local>
 policies and for C<preferred> policy we expect a single NUMA node.',
       'NUMAPolicy' => 'Controls the NUMA memory policy of the executed processes. Takes a policy type, one of:
-C<default>, C<preferred>, C<bind>, C<interleave> and
-C<local>. A list of NUMA nodes that should be associated with the policy must be specified
-in C<NUMAMask>. For more details on each policy please see,
+C<default>, C<preferred>, C<bind>, C<interleave>,
+C<local>, C<preferred-many> (requires Linux 5.15 or newer) and
+C<weighted-interleave> (requires Linux 6.9 or newer, weights are configured via
+C</sys/kernel/mm/mempolicy/weighted_interleave/>). A list of NUMA nodes that should be
+associated with the policy must be specified in C<NUMAMask>. For more details on each
+policy please see,
 L<set_mempolicy(2)>. For overall
 overview of NUMA support in Linux see,
 L<numa(7)>.
+If the kernel does not support the requested policy, a warning is logged and the setting is ignored.
 ',
       'NetworkNamespacePath' => 'Takes an absolute file system path referring to a Linux network namespace
 pseudo-file (i.e. a file like C</proc/$PID/ns/net> or a bind mount or symlink to
@@ -1923,7 +1931,10 @@ L<sched(7)>
 for details about these scheduling policies. Realtime scheduling policies may be used to monopolize CPU
 time for longer periods of time, and may hence be used to lock up or otherwise trigger Denial-of-Service
 situations on the system. It is hence recommended to restrict access to realtime scheduling to the few programs
-that actually require them. Defaults to off.',
+that actually require them. Note that the scheduling policy passed to
+L<sched_setattr(2)>
+cannot be inspected by the system call filter, hence that system call is refused altogether, including
+for non-realtime uses. Defaults to off.',
       'RestrictSUIDSGID' => 'Takes a boolean argument. If set, any attempts to set the set-user-ID (SUID) or
 set-group-ID (SGID) bits on files or directories will be denied (for details on these bits see
 L<inode(7)>).
@@ -1936,7 +1947,12 @@ is enabled.
 
 In other cases, this setting defaults to the value set with C<DefaultRestrictSUIDSGID> in
 L<systemd-system.conf(5)>, which
-defaults to off.',
+defaults to off.
+
+This setting is implemented using seccomp filtering. For system calls where the mode bits are
+passed directly as arguments, the call is denied only when the SUID or SGID bits are set. For system
+calls where those bits are passed indirectly and cannot be inspected by the filter, such as
+openat2(), the call is blocked entirely, regardless of the requested mode.',
       'RootDirectory' => 'Takes a directory path relative to the host\'s root directory (i.e. the root of the system
 running the service manager). Sets the root directory for executed processes, with the L<pivot_root(2)>
 or L<chroot(2)>
@@ -2100,10 +2116,14 @@ L<setexeccon(3)>
 for details.',
       'SecureBits' => 'Controls the secure bits set for the executed process. Takes a space-separated combination of
 options from the following list: C<keep-caps>, C<keep-caps-locked>,
-C<no-setuid-fixup>, C<no-setuid-fixup-locked>, C<noroot>, and
-C<noroot-locked>. This option may appear more than once, in which case the secure bits are
+C<no-setuid-fixup>, C<no-setuid-fixup-locked>, C<noroot>,
+C<noroot-locked>, C<no-cap-ambient-raise>, C<no-cap-ambient-raise-locked>,
+C<exec-restrict-file>, C<exec-restrict-file-locked>,
+C<exec-deny-interactive>, and C<exec-deny-interactive-locked>.
+This option may appear more than once, in which case the secure bits are
 ORed. If the empty string is assigned to this option, the bits are reset to 0. This does not affect commands
-prefixed with C<+>. See L<capabilities(7)> for
+prefixed with C<+>. See L<capabilities(7)>
+and L<Executability check|https://docs.kernel.org/userspace-api/check_exec.html> for
 details.',
       'SetCredential' => 'The C<SetCredential> setting is similar to
 C<LoadCredential> but accepts a literal value to use as data for the credential,
@@ -2190,7 +2210,9 @@ The C<file:path> option may be used to connect a specific file
 system object to standard input. An absolute path following the C<:> character is expected,
 which may refer to a regular file, a FIFO or special file. If an C<AF_UNIX> socket in the
 file system is specified, a stream socket is connected to it. The latter is useful for connecting standard
-input of processes to arbitrary system services.
+input of processes to arbitrary system services. Note that the file system object is opened by the
+service manager before the executable is invoked; see the note on the security context this
+happens in for C<StandardOutput> below.
 
 The C<socket> option is valid in socket-activated services only, and requires the relevant
 socket unit file (see
@@ -2316,6 +2338,14 @@ C<truncate:path> is typically only useful for units where
 only one process runs at a time, such as services with a single C<ExecStart> and no
 C<ExecStartPost>, C<ExecReload>, C<ExecStop> or
 similar.
+
+Note that for C<file:path>,
+C<append:path> and
+C<truncate:path> of C<StandardOutput>,
+C<StandardError> or C<StandardInput>, the target path is opened
+by the service manager before the executable is invoked \x{2014} and hence before
+C<SELinuxContext> or any policy-defined transition takes effect. The resulting
+descriptor is then inherited across that transition into the unit's own domain.
 
 C<socket> connects standard output to a socket acquired via socket activation. The
 semantics are similar to the same option of C<StandardInput>, see above.
@@ -2622,7 +2652,9 @@ executed processes is compiled. That means it may undo assignments from any conf
 assignments made through C<Environment> or C<EnvironmentFile>, inherited from
 the system manager\'s global set of environment variables, inherited via C<PassEnvironment>,
 set by the service manager itself (such as C<$NOTIFY_SOCKET> and such), or set by a PAM module
-(in case C<PAMName> is used).
+(in case C<PAMName> is used). Note that variable expansion in the command lines of
+C<ExecStart> and friends is not affected by this option, as it happens before the
+unsetting is applied.
 
 See "Environment Variables in Spawned Processes" below for a description of how those
 settings combine to form the inherited environment. See L<environ(7)> for general
