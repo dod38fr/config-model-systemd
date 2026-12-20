@@ -5,7 +5,7 @@ use warnings;
 
 use 5.10.1;
 
-use Config::Model 2.163;
+use Config::Model 2.169;
 
 1;
 
@@ -255,4 +255,3 @@ L<Config::Model>
 L<http://github.com/dod38fr/config-model/wiki/Using-config-model>
 
 =back
-
